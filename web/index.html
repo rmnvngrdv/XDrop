@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="__LANG__" data-theme="__THEME__">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="xdrop" content="__TOKEN__">
+  <title>XDrop — скачать медиа из X</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/locales.js"></script>
+  <script defer src="/app.js"></script>
+  <script defer src="/pager.js"></script>
+  <script defer src="/queue.js"></script>
+  <script defer src="/transfers.js"></script>
+  <script defer src="/settings.js"></script>
+  <script defer src="/history.js"></script>
+  <script defer src="/gallery.js"></script>
+  <script defer src="/proxies.js"></script>
+  <script defer src="/money.js"></script>
+  <script defer src="/proxymania.js"></script>
+  <script defer src="/start.js"></script>
+</head>
+<body>
+<svg id="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7V5a1 1 0 0 1 1-1h5l3 3h8a2 2 0 0 1 2 2v1H6l-3 9m0 0V7m0 12q0 1 2 1h14q1 0 1.4-1.6L22 10"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4.5 2.1Q12 12.2 12 14m0 2.9v.1"/></symbol>
+  <symbol id="power" viewBox="0 0 24 24"><path d="M12 2v10m-5.8-7a9 9 0 1 0 11.6 0"/></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6m-5.7.2 4.4-4.4a4.2 4.2 0 1 1 6 6l-3.1 3.1m-2 1-4.4 4.4a4.2 4.2 0 1 1-6-6l3.1-3.1"/></symbol>
+  <symbol id="paste" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="5" rx="1.5"/><path d="M8 4H6a2 2 0 0 0-2 2v14q0 2 2 2h12q2 0 2-2V6a2 2 0 0 0-2-2h-2"/></symbol>
+  <symbol id="find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5m-14 5v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2" stroke-width="2.4"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ok" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 5q0-2 2-1l12 7q1.5 1 0 2L9 20q-2 1-2-1Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="example" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="m10 8 6 4-6 4Z" fill="currentColor" stroke-width="1"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 13.6A9.25 9.25 0 0 1 10.4 3 9.1 9.1 0 1 0 20.9 13.6Z"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 1v2.5M12 20.5V23M1 12h2.5M20.5 12H23M4.2 4.2 6 6m12 12 1.8 1.8m0-15.6L18 6M6 18l-1.8 1.8"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V4m-7 7 7-7 7 7"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7 7 7-7-7-7"/></symbol>
+  <symbol id="retryIcon" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.7 7M3 4v6h6"/></symbol>
+  <symbol id="pc" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.4 7 1-5 5 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5-5 7-1Z"/></symbol>
+  <symbol id="tagIcon" viewBox="0 0 24 24"><path d="M3 3h9l9 9-9 9-9-9Z"/><circle cx="8" cy="8" r="1"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.6 7M3 4v6h6M12 7v5l3.5 2"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><path d="M9.5 4.2 10.2 2h3.6l.7 2.2 2.6 1.5 2.3-.5 1.8 3.2-1.6 1.8v3.6l1.6 1.8-1.8 3.2-2.3-.5-2.6 1.5-.7 2.2h-3.6l-.7-2.2-2.6-1.5-2.3.5-1.8-3.2 1.6-1.8v-3.6L2.8 8.4l1.8-3.2 2.3.5Z"/><circle cx="12" cy="12" r="3.3"/></symbol>
+  <symbol id="bin" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7"/></symbol>
+  <symbol id="mediaFile" viewBox="0 0 24 24"><path d="M13 3H5v18h14V9l-6-6v6h6M9 14h6m-6 3h4"/></symbol>
+  <symbol id="pxGlobe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5q-8 9.5 0 19q8-9.5 0-19Z"/></symbol>
+  <symbol id="pxEye" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="pxCopy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4Q15 3 13 3H5Q3 3 3 5V14Q3 16 5 16"/></symbol>
+  <symbol id="pxTest" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+</svg>
+<header>
+  <div class="brand"><img src="/logo.svg" alt="" width="39" height="39">XDrop</div>
+  <nav aria-label="Приложение">
+    <button class="plain folderBtn" title="Открыть папку загрузок" aria-label="Открыть папку загрузок"><svg><use href="#folder"/></svg><span>Папка загрузок</span></button>
+    <button class="plain" id="galleryBtn" title="Галерея" aria-label="Галерея"><svg><use href="#grid"/></svg><span>Галерея</span></button>
+    <button class="plain" id="historyBtn" title="История загрузок" aria-label="История загрузок"><svg><use href="#clock"/></svg><span>История</span></button>
+    <button class="plain" id="pxBtn" title="Прокси" aria-label="Прокси"><svg><use href="#pxGlobe"/></svg><span>Прокси</span></button>
+    <i class="divider"></i>
+    <button class="plain icon" id="settingsBtn" title="Настройки" aria-label="Настройки"><svg><use href="#gear"/></svg></button>
+    <button class="plain icon" id="theme" aria-label="Тёмная тема" title="Тёмная тема"><svg class="moon"><use href="#moon"/></svg><svg class="sun"><use href="#sun"/></svg></button>
+    <button class="plain icon" id="about" aria-label="Как работает XDrop" title="Как работает XDrop"><svg><use href="#help"/></svg></button>
+    <button class="plain icon" id="quit" aria-label="Выключить XDrop" title="Выключить XDrop"><svg><use href="#power"/></svg></button>
+  </nav>
+</header>
+<main>
+  <section id="home">
+    <img class="illustration" src="/folder.svg" alt="">
+    <h1 id="pageTitle">Скачать медиа из X</h1>
+    <p id="subtitle">Видео, фото и GIF из открытых постов без входа в аккаунт</p>
+  </section>
+  <section id="recovery" class="queueCard" hidden>
+    <h3>Незавершённая загрузка</h3>
+    <p id="recoveryInfo"></p>
+    <div><button class="primary" id="restoreQueue">Продолжить</button>
+    <button class="plain" id="discardQueue">Удалить очередь</button></div>
+  </section>
+  <form id="form" autocomplete="off">
+    <div id="entry">
+      <svg class="linkIcon"><use href="#link"/></svg>
+      <textarea id="url" aria-label="Ссылки на посты, по одной на каждой строке" rows="1" wrap="off" placeholder="Ссылка на пост или список ссылок" spellcheck="false" autocapitalize="off"></textarea>
+      <button id="pasteBtn" class="soft" type="button" aria-label="Вставить ссылку из буфера обмена"><svg><use href="#paste"/></svg><span>Вставить</span></button>
+      <button id="clear" class="plain icon" type="button" aria-label="Очистить" title="Очистить" hidden><svg><use href="#close"/></svg></button>
+    </div>
+    <div id="filters" role="group" aria-label="Тип медиа" hidden>
+      <span>Скачивать</span>
+      <label><input type="checkbox" value="video" checked>Видео</label>
+      <label><input type="checkbox" value="photo" checked>Фото</label>
+      <label><input type="checkbox" value="gif" checked>GIF</label>
+    </div>
+    <label id="persistRow" hidden><input type="checkbox" id="persist" checked>Сохранять очередь на этом компьютере до завершения</label>
+    <div id="options" hidden>
+      <span id="lineCount"></span>
+      <label id="gifSetting">Анимации
+        <select id="animation"><option value="mp4">Исходный MP4</option><option value="gif">Зацикленный GIF</option></select>
+        <svg><use href="#chevron"/></svg>
+      </label>
+    </div>
+    <button class="primary" type="submit" id="submit"><svg><use href="#find"/></svg><span>Найти медиа</span></button>
+  </form>
+  <div id="destination" hidden>
+    <button class="plain folderBtn" id="openDestination" title="Открыть папку загрузок">
+      <svg><use href="#folder"/></svg><span>Сохранять в</span><b id="destinationPath"></b>
+    </button>
+    <button class="plain" id="changeFolder" aria-label="Изменить папку сохранения">Изменить</button>
+  </div>
+  <button class="plain" id="sortNote" hidden>По папкам авторов</button>
+  <p id="notice" role="alert" hidden></p>
+  <div id="shortcuts">
+    <input type="file" id="listFile" accept=".txt,text/plain" hidden>
+    <button class="plain" id="importTxt"><svg><use href="#mediaFile"/></svg>Импорт TXT</button>
+    <button class="plain" id="mode"><svg><use href="#list"/></svg><span>Несколько ссылок</span></button>
+    <button class="plain" id="demo" aria-controls="sampleLink" aria-expanded="false"><svg><use href="#example"/></svg>Пример ссылки</button>
+  </div>
+  <div id="sampleLink" hidden>
+    <code dir="ltr">https://x.com/Example/status/123456</code>
+    <span>Это пример. Вставьте ссылку на открытый пост из X в поле выше.</span>
+  </div>
+  <section id="queue" aria-label="Массовая загрузка" hidden>
+    <div class="queueCard">
+      <div class="queueHead">
+        <h2 id="queueTitle"></h2>
+        <button class="soft" id="pauseBatch">Пауза</button>
+        <button id="stopBatch" class="plain"><svg><use href="#stop"/></svg><span>Остановить</span></button>
+        <button class="primary folderBtn" id="batchFolder" hidden><svg><use href="#folder"/></svg>Открыть папку</button>
+      </div>
+      <p id="summary" role="status"></p>
+      <progress id="queueProgress" aria-label="Ход загрузки списка"></progress>
+      <p id="current"></p>
+      <p id="reportFolder" hidden></p>
+      <div id="retryActions" hidden>
+        <button class="primary" id="retryBatch"><svg><use href="#retryIcon"/></svg><span>Повторить ошибки</span></button>
+        <button class="plain" id="editFailed">Исправить ссылки</button>
+      </div>
+    </div>
+    <div class="row"><h3>Результаты</h3>
+      <div id="afterBatch" hidden>
+        <button class="plain" id="editBatch">Изменить список</button>
+        <button class="soft" id="newBatch">Новый список</button>
+      </div>
+    </div>
+    <div class="pager" id="reportPager" hidden></div>
+    <div id="log"></div>
+  </section>
+  <section id="results" aria-label="Найденные файлы" hidden>
+    <div class="post">
+      <div class="author"><strong id="author"></strong><span id="handle"></span><a id="openPost" target="_blank" rel="noopener noreferrer">Открыть в X<svg><use href="#external"/></svg></a></div>
+      <p dir="auto" id="description"></p>
+    </div>
+    <div class="row"><h2 id="count"></h2><button class="plain" id="all"><svg><use href="#down"/></svg>Скачать всё</button></div>
+    <div id="files"></div>
+    <div id="source"></div>
+  </section>
+</main>
+<footer>
+  <div><i class="led"></i><span>Локально</span><code id="address"></code></div>
+  <button id="routeBadge" class="plain" hidden><svg><use href="#pxGlobe"/></svg><span></span></button>
+  <div><span>XDrop __VERSION__</span></div>
+</footer>
+<template id="fileTemplate">
+  <article>
+    <button class="thumbnail" title="Предпросмотр" aria-label="Предпросмотр">
+      <img alt=""><span class="play"><svg><use href="#play"/></svg></span><span class="duration"></span>
+    </button>
+    <div class="info">
+      <div class="fileTitle"><h3></h3><span class="tag"></span></div>
+      <div class="controls">
+        <label><select aria-label="Качество и формат"></select><svg><use href="#chevron"/></svg></label>
+        <button class="primary save"><svg><use href="#down"/></svg><span>Скачать</span></button>
+      </div>
+      <progress hidden></progress>
+      <div class="feedback" aria-live="polite"></div>
+    </div>
+  </article>
+</template>
+<dialog id="galleryDialog" aria-labelledby="galleryTitle">
+  <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+  <div class="galleryHeading"><h2 id="galleryTitle">Галерея</h2><span id="totalLocal"></span><button class="plain" id="refreshMedia"><svg><use href="#retryIcon"/></svg>Обновить</button></div>
+  <div class="galleryTools">
+    <div class="pathEntry"><svg><use href="#find"/></svg><input type="search" id="galleryQuery" aria-label="Поиск по галерее" placeholder="Имя файла, автор или тег" autocomplete="off"></div>
+    <button class="plain" id="starsOnly" aria-pressed="false"><svg><use href="#star"/></svg>Избранное</button>
+    <label class="choice"><select id="galleryType" aria-label="Тип медиа"><option value="">Все форматы</option><option value="photo">Фото</option><option value="video">Видео</option><option value="gif">GIF</option><option value="audio">MP3</option></select><svg><use href="#chevron"/></svg></label>
+  </div>
+  <p id="galleryProblem" class="problem" hidden></p>
+  <div id="mediaGrid" aria-live="polite"></div>
+  <button class="soft" id="galleryMore" hidden>Показать ещё</button>
+</dialog>
+<dialog id="tagDialog" aria-labelledby="tagTitle">
+  <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+  <h2 id="tagTitle">Теги файла</h2>
+  <p id="tagFile"></p>
+  <div class="pathEntry"><input id="tagText" aria-label="Теги через запятую" placeholder="Теги через запятую" autocomplete="off"></div>
+  <p>До 12 тегов по 40 символов. Чтобы удалить все теги, очистите поле.</p>
+  <p class="problem" id="tagError" role="alert" hidden></p>
+  <div class="end"><button class="plain" id="tagCancel">Отмена</button><button class="primary" id="saveTags">Сохранить</button></div>
+</dialog>
+<dialog id="settingsDialog" aria-labelledby="settingsTitle">
+  <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+  <h2 id="settingsTitle">Настройки</h2>
+  <div class="settingRow">
+    <label for="language">Язык интерфейса</label>
+    <label class="choice"><select id="language">
+      <option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option>
+    </select><svg><use href="#chevron"/></svg></label>
+  </div>
+  <div class="settingRow retention">
+    <label for="currency">Валюта ProxyMania</label>
+    <label class="choice"><select id="currency" aria-describedby="currencyHelp"></select><svg><use href="#chevron"/></svg></label>
+  </div>
+  <p id="currencyHelp">В режиме «Авто» валюта зависит от языка. Списание всегда в рублях.</p>
+  <div class="settingRow">
+    <label for="byAuthor">Папки авторов</label>
+    <input type="checkbox" class="switch" role="switch" id="byAuthor" aria-describedby="authorHelp">
+  </div>
+  <p id="authorHelp">Для новых загрузок XDrop создаст подпапку с именем аккаунта. Старые файлы останутся на месте.</p>
+  <div class="settingRow retention">
+    <label for="nameStyle">Имена файлов</label>
+    <label class="choice"><select id="nameStyle"><option value="">Автоматически</option><option value="{id}_{num}">ID + номер</option><option value="{date}_{author}_{num}">Дата и автор</option><option value="custom">Свой шаблон</option></select><svg><use href="#chevron"/></svg></label>
+  </div>
+  <div id="customName" hidden>
+    <div class="pathEntry"><input id="pattern" maxlength="100" spellcheck="false" aria-label="Шаблон имени"></div>
+    <div id="tokens"></div>
+  </div>
+  <div id="folderExample"><svg><use href="#folder"/></svg><div><small id="examplePath"></small><b id="namePreview" aria-live="polite"></b></div></div>
+  <div class="settingRow">
+    <label for="historyOn">Вести историю загрузок</label>
+    <input type="checkbox" class="switch" role="switch" id="historyOn" aria-describedby="historyHelp">
+  </div>
+  <p id="historyHelp">История хранится на этом компьютере. Если выключить запись, прежние записи останутся до очистки.</p>
+  <div class="settingRow retention">
+    <label for="days">Хранить записи</label>
+    <label class="choice"><select id="days"><option value="30">30 дней</option><option value="0">До очистки</option></select><svg><use href="#chevron"/></svg></label>
+  </div>
+  <p id="retentionHelp" hidden>При сохранении записи старше 30 дней будут удалены.</p>
+  <p id="settingsError" class="problem" role="alert" hidden></p>
+  <div class="end"><button class="plain" id="cancelSettings">Отмена</button><button class="primary" id="applySettings">Сохранить</button></div>
+</dialog>
+<dialog id="historyDialog" aria-labelledby="historyTitle">
+  <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+  <h2 id="historyTitle">История загрузок</h2>
+  <div id="historyInfo"><span id="historyMode"></span><button class="plain" id="configureHistory">Настройки</button></div>
+  <div class="pathEntry"><svg><use href="#find"/></svg><input type="search" id="historyQuery" placeholder="Автор, имя файла или номер поста" aria-label="Поиск по истории" autocomplete="off" maxlength="256" spellcheck="false"></div>
+  <p id="historyError" class="problem" role="alert" hidden></p>
+  <div id="entries" aria-live="polite"></div>
+  <div id="historyFoot">
+    <button class="plain" id="clearHistory"><svg><use href="#bin"/></svg>Очистить историю</button>
+    <button class="plain" id="exportCsv"><svg><use href="#down"/></svg>Экспорт CSV</button>
+    <button class="soft" id="moreHistory" hidden>Показать ещё</button>
+  </div>
+</dialog>
+<dialog id="confirmDialog" aria-labelledby="confirmTitle">
+  <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+  <h2 id="confirmTitle">Очистить всю историю?</h2>
+  <p>Будут удалены все записи, включая скрытые поиском. Скачанные файлы и защита от дублей сохранятся.</p>
+  <div class="end"><button class="plain" id="cancelClear" autofocus>Отмена</button><button class="primary" id="confirmClear">Очистить</button></div>
+</dialog>
+<dialog id="helpDialog">
+  <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+  <h2>Как работает XDrop</h2>
+  <p>В X нажмите «Поделиться» → «Копировать ссылку». Вставьте её в поле, нажмите «Найти медиа» и выберите качество. Клик по обложке откроет предпросмотр.</p>
+  <h3>Несколько постов</h3>
+  <p>Вставьте по одной ссылке на строку и нажмите «Скачать всё» или Ctrl + Enter. XDrop сохранит все доступные вложения по очереди. Повторные ссылки на тот же пост пропускаются. Для анимаций по умолчанию выбран исходный MP4.</p>
+  <p>Очередь продолжит работу, если закрыть вкладку. Нажмите «Остановить», чтобы отменить оставшиеся загрузки.</p>
+  <p>«Повторить ошибки» повторно обрабатывает только строки с ошибками. «Исправить ссылки» оставляет их в редакторе. Успешные вложения при повторе пропускаются.</p>
+  <p>При временном сбое сети XDrop делает до двух повторных попыток. Ожидание можно прервать кнопкой остановки.</p>
+  <p>Импорт TXT добавляет ссылки из файла UTF-8. Выберите типы медиа. Пауза срабатывает между файлами. Если сохранение очереди включено, незавершённый список останется на диске до продолжения или удаления.</p>
+  <h3>Галерея</h3>
+  <p>Звезда добавляет файл в избранное. Нажмите на ярлык, чтобы изменить теги, или на сам тег, чтобы найти совпадения. Галерея работает и без истории.</p>
+  <h3>Где найти файлы</h3>
+  <button class="folderBtn plain"><svg><use href="#folder"/></svg><b id="folderPath"></b></button>
+  <p>Чтобы сменить место сохранения, нажмите «Изменить» рядом с путём. В каждой папке XDrop проверяет ранее сохранённые файлы и пропускает совпадения. Пока скачивание идёт, папку менять нельзя.</p>
+  <p>Видео сохраняются в MP4, фото — в исходном размере. «Скачать всё» сохраняет файлы по отдельности.</p>
+  <p id="mp3"></p>
+  <h3>Настройки и история</h3>
+  <p>Нажмите на шестерёнку, чтобы сменить язык, включить папки авторов или историю. В истории можно найти файл и вернуться к посту. Очистка истории сохраняет файлы и защиту от дублей.</p>
+  <h3>Что уходит в интернет</h3>
+  <p>XDrop отправляет ID публичного поста сервису FxTwitter, при необходимости — VxTwitter. Медиа загружаются с серверов X. Эти службы видят ваш IP. Пароли и cookies браузера не используются.</p>
+  <p>Приложение доступно только на этом компьютере. После закрытия вкладок оно выключится примерно через 5 минут.</p>
+</dialog>
+<dialog id="folderDialog" aria-labelledby="chooserTitle">
+  <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+  <h2 id="chooserTitle">Папка для загрузок</h2>
+  <div class="locations">
+    <button class="soft" id="toHome">Домашняя</button>
+    <button class="soft" id="toDefault">По умолчанию</button>
+    <button class="plain" id="newDir">+ Новая папка</button>
+  </div>
+  <div class="pathEntry">
+    <button class="plain icon" id="upDir" aria-label="На уровень выше" title="На уровень выше"><svg><use href="#up"/></svg></button>
+    <input id="manualPath" type="text" placeholder="Полный путь или ~/…" aria-label="Путь к папке" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="plain icon" id="goDir" aria-label="Перейти в папку" title="Перейти в папку"><svg><use href="#arrow"/></svg></button>
+  </div>
+  <div id="dirList" aria-label="Вложенные папки"></div>
+  <div class="pathEntry" id="newDirRow" hidden>
+    <input id="childName" placeholder="Название новой папки" aria-label="Название новой папки" spellcheck="false" autocomplete="off">
+    <button class="plain icon" id="cancelDir" aria-label="Отменить создание папки"><svg><use href="#close"/></svg></button>
+  </div>
+  <p id="folderHint">Откройте папку из списка или введите полный путь. Скачанные файлы останутся на месте.</p>
+  <p id="folderError" role="alert" hidden></p>
+  <div class="end">
+    <button class="plain" id="cancelFolder">Отмена</button>
+    <button class="primary" id="applyFolder">Выбрать папку</button>
+  </div>
+</dialog>
+<dialog id="pm" aria-labelledby="pmTitle">
+  <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+  <div class="pmHeading"><div class="pmLogo"><svg><use href="#pxGlobe"/></svg></div>
+    <div><h2 id="pmTitle">ProxyMania</h2><small>API v2 · proxymania.dev</small></div>
+    <button id="pmDisconnect" class="plain" hidden>Отключить</button>
+  </div>
+  <div id="pmMessage" role="status" hidden></div>
+  <div id="pmWait" hidden></div>
+  <div id="pmSavedKey" hidden>
+    <small>Ключ сохранён в системной связке</small>
+    <button id="pmResume" class="soft">Войти с сохранённым ключом</button>
+    <button id="pmForget" class="plain">Забыть ключ</button>
+    <button id="pmUnlink" class="plain" hidden>Удалить только привязку</button>
+  </div>
+  <div id="pmLogin" hidden>
+    <h3>Подключить кабинет</h3>
+    <p>Ключ даёт доступ к балансу и покупкам. XDrop обращается к ProxyMania напрямую.</p>
+    <div class="pmLine">
+      <label>Ключ API<input id="pmKey" type="password" maxlength="256" autocomplete="off" spellcheck="false"></label>
+      <button id="pmConnect" class="primary">Подключить</button>
+    </div>
+    <div id="pmKeyOptions">
+      <label id="pmRememberLabel"><input id="pmRemember" type="checkbox" autocomplete="off" aria-describedby="pmKeyHint">Запомнить API-ключ в системной связке ключей</label>
+      <small id="pmKeyHint" aria-live="polite"></small>
+    </div>
+  </div>
+  <div id="pmAccount" hidden>
+    <div class="pmStats">
+      <div class="pmMoney">
+        <small>Баланс ProxyMania</small>
+        <strong id="pmBalance" aria-live="polite"></strong>
+        <small id="pmOriginal" hidden></small>
+      </div>
+      <div><small>Активные прокси</small><strong id="pmActive"></strong></div>
+      <div><small>Истекают за 7 дней</small><strong id="pmSoon"></strong></div>
+      <button id="pmRefresh" class="soft">Обновить</button>
+    </div>
+    <div class="pmBalanceBar">
+      <small id="pmAsOf"></small>
+      <button id="pmRead" class="plain">Сверить баланс</button>
+      <label for="pmCurrency">Валюта<select id="pmCurrency"></select></label>
+    </div>
+    <section id="pmFx" aria-label="Пересчёт валюты" hidden>
+      <div class="fxTop">
+        <div class="fxInfo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg>
+          <div><strong id="pmFxSummary" aria-live="polite"></strong><small id="pmFxDate"></small></div>
+        </div>
+        <div class="fxSwitch" role="group" aria-label="Источник курса">
+          <button id="pmBank" aria-pressed="true" aria-controls="pmBankBox">Банк России</button>
+          <button id="pmManual" aria-pressed="false" aria-controls="pmManualBox">Свой курс</button>
+        </div>
+      </div>
+      <div id="pmBankBox" class="fxEditor">
+        <small id="pmPrivacy">Прямой запрос к www.cbr.ru откроет ваш IP. Ключ и баланс остаются в XDrop.</small>
+        <button id="pmFetch" class="soft" aria-describedby="pmPrivacy">Получить курс</button>
+      </div>
+      <div id="pmManualBox" class="fxEditor" hidden>
+        <label for="pmRate"><span id="pmUnit"></span><input id="pmRate" type="text" inputmode="decimal" maxlength="12" autocomplete="off" aria-describedby="pmFxHint"><span>RUB</span></label>
+        <button id="pmSetRate" class="soft">Применить</button>
+      </div>
+      <div class="fxFoot">
+        <small id="pmFxHint">Используем курсы не старше 7 дней. Курс сайта или банка может отличаться.</small>
+        <button id="pmClearRate" class="plain">Сбросить курс</button>
+      </div>
+    </section>
+    <div id="pmOrder" hidden>
+      <div id="pmReceipt"></div>
+      <div class="pmLine">
+        <button id="pmLookup" class="soft">Проверить заказ</button>
+        <button id="pmAck" class="plain">Проверено в кабинете</button>
+      </div>
+    </div>
+    <div class="pmTabs">
+      <button class="plain" id="pmMine">Мои прокси</button>
+      <button class="plain" id="pmShop">Купить прокси</button>
+    </div>
+    <div id="pmInventory">
+      <div class="pmLine">
+        <select id="pmCountry" aria-label="Страна"></select>
+        <select id="pmFilter" aria-label="Статус">
+          <option value="active">Активные</option><option value="soon">Истекают за 7 дней</option>
+          <option value="expired">Истекли</option><option value="all">Все статусы</option>
+        </select>
+        <label class="pmSelect"><input type="checkbox" id="pmAll">Выбрать видимые</label>
+      </div>
+      <div id="pmRows"></div>
+      <div id="pmPager" class="pager" hidden></div>
+      <b id="pmSelected"></b>
+      <div class="pmLine pmActions">
+        <select id="pmAction" aria-label="Действие">
+          <option value="sync">Добавить в XDrop</option><option value="check">Проверить у провайдера</option>
+          <option value="renew">Продлить</option><option value="comment">Комментарий</option>
+          <option value="bind">Привязка IP</option>
+        </select>
+        <select id="pmProtocol" aria-label="Протокол"><option value="socks5">SOCKS5</option><option value="http">HTTP CONNECT</option></select>
+        <select id="pmPeriod" aria-label="Срок в днях" hidden></select>
+        <input id="pmComment" type="text" maxlength="200" placeholder="Пустое поле удалит комментарий" aria-label="Комментарий" autocomplete="off" hidden>
+        <select id="pmBinding" aria-label="Привязка IP" hidden><option value="on">Привязать IP</option><option value="off">Снять привязку</option></select>
+        <input id="pmIP" type="text" placeholder="Публичный IP" aria-label="Публичный IP" autocomplete="off" hidden>
+        <button id="pmRun" class="primary">Далее</button>
+      </div>
+      <small id="pmHint"></small>
+    </div>
+    <div id="pmCatalog" hidden>
+      <div class="pmLine">
+        <label>Тариф<select id="pmPlan"></select></label>
+        <label>Страна<select id="pmPlace"></select></label>
+        <label id="pmCityLabel" hidden>Оператор и город<select id="pmCity"></select></label>
+      </div>
+      <div class="pmLine">
+        <label>Количество<input id="pmCount" type="number" step="1" min="1"></label>
+        <label>Срок в днях<select id="pmDays"></select></label>
+        <label>Протокол<select id="pmBuyProto"><option value="socks5">SOCKS5</option><option value="https">HTTP(S)</option></select></label>
+      </div>
+      <div class="pmLine pmFoot"><small id="pmStock"></small><button class="primary" id="pmQuote">Рассчитать стоимость</button></div>
+    </div>
+  </div>
+  <div id="pmConfirm" hidden>
+    <h3 id="pmCaption"></h3>
+    <dl id="pmDetails"></dl>
+    <p id="pmWarning"></p>
+    <label class="pmSelect"><input type="checkbox" id="pmAgree">Я проверил условия и подтверждаю операцию</label>
+    <div class="end"><button class="soft" id="pmBack">Назад</button><button class="primary" id="pmExecute" disabled>Подтвердить</button></div>
+  </div>
+</dialog>
+<dialog id="px" aria-labelledby="pxTitle">
+  <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+  <div class="pxHeading"><h2 id="pxTitle">Прокси</h2><b id="pxCount"></b></div>
+  <div id="pxMsg" role="status" hidden></div>
+  <div id="pxList">
+    <div id="pxPolicy" class="pxBar">
+      <label>Подключение<select id="pxMode"><option value="direct">Напрямую</option><option value="fixed">Один прокси</option><option value="round">По очереди для каждого поста</option></select></label>
+      <label id="pxRegionWrap" hidden>Страна маршрута<select id="pxRegion"></select></label>
+      <label id="pxFixedWrap" hidden>Адрес<select id="pxFixed"></select></label>
+      <div id="pxPace"><strong>1 запрос в секунду</strong><small>Общий лимит для всех адресов</small></div>
+      <button class="primary" id="pxSet">Применить</button>
+    </div>
+    <div class="pxBar pxActions">
+      <button id="pxImport" class="primary"><svg><use href="#up"/></svg>Импорт</button>
+      <button id="pxExport" aria-label="Экспорт" class="soft"><svg><use href="#down"/></svg><span>Экспорт</span><b id="pxSel"></b></button>
+      <button id="pxDelete" class="plain" hidden><svg><use href="#bin"/></svg>Удалить</button>
+      <button id="pmOpen" class="soft"><svg><use href="#pxGlobe"/></svg>ProxyMania</button>
+      <button id="pxUnlock" class="soft" hidden>Разблокировать</button>
+      <button id="pxReset" class="plain" hidden>Сбросить</button>
+    </div>
+    <div class="pxBar pxFilters">
+      <select id="pxCountry" aria-label="Страна"></select>
+      <select id="pxProtocol" aria-label="Протокол"><option value="">Все протоколы</option></select>
+      <select id="pxNetwork" aria-label="Тип сети"><option value="">Все сети</option></select>
+      <select id="pxStatus" aria-label="Статус"><option value="">Все статусы</option><option value="ok">Доступен</option><option value="error">Ошибка</option><option value="unknown">Без проверки</option></select>
+    </div>
+    <div class="pxGrid pxHead"><input type="checkbox" id="pxAll" aria-label="Выбрать видимые"><label for="pxAll">Выбрать видимые</label><span>Страна</span><span>Адрес</span><span>Протокол</span><span>Пароль</span><span>Проверка</span><span></span></div>
+    <div id="pxRows"></div>
+    <div id="pxPager" class="pager" hidden></div>
+    <details id="pxAbout"><summary>Проверки и приватность</summary>
+      <p>Проверка отправляет один запрос HEAD к api.fxtwitter.com. Показаны успешные проверки из общего числа за 24 часа и 7 дней. Время между проверками не учитывается.</p>
+      <p>HTTP CONNECT и SOCKS5 передают пароль прокси без шифрования. Для HTTPS проверяется сертификат прокси. VLESS требует Xray-core и TLS поверх TCP или WebSocket.</p>
+      <label class="pxChoice"><input type="checkbox" id="pxAuto">Проверять один адрес каждые 15 минут до закрытия вкладки</label>
+    </details>
+    <label class="pxChoice"><input type="checkbox" id="pxRemember">Хранить список в системной связке ключей</label>
+    <small id="pxStorage"></small>
+    <small id="pxDeps"></small>
+  </div>
+  <div id="pxEditor" hidden>
+    <div class="pxBar">
+      <button id="pxBack" class="soft">← <span>К списку</span></button>
+      <label>Файл<select id="pxFile"><option value="txt">TXT</option><option value="csv">CSV</option></select></label>
+      <label id="pxFormatBox">Формат<select id="pxFormat">
+        <option value="standard">ip:port:login:pass</option><option value="address">ip:port@login:pass</option>
+        <option value="credentials">login:pass@ip:port</option><option value="plain">ip:port</option><option value="custom">Свой шаблон</option>
+      </select></label>
+    </div>
+    <label id="pxTemplate" hidden>Шаблон<input id="pxCustom" type="text" value="{ip}|{port}|{login}|{pass}" maxlength="100" autocomplete="off"></label>
+    <p id="pxCsv" hidden>address,port,login,password,protocol,country,network,profile</p>
+    <div id="pxIn">
+      <div class="pxBar">
+        <label>Страна<select id="pxArea"></select></label>
+        <label>Протокол<select id="pxProto"></select></label>
+        <label>Тип сети<select id="pxNet"></select></label>
+      </div>
+      <p>Для IPv6 используйте [адрес]:порт. В CSV приоритет имеют значения из файла. Для VLESS вставьте ссылку целиком.</p>
+      <div class="pxBar">
+        <input type="file" id="pxUpload" accept=".txt,.csv" aria-label="Файл" hidden>
+        <button id="pxPick" class="soft" title="Открыть файл"><svg><use href="#up"/></svg>TXT / CSV</button>
+        <label>Совпадения<select id="pxMethod"><option value="merge">Обновить совпадения</option><option value="add">Только новые</option><option value="replace">Заменить страну</option></select></label>
+      </div>
+      <textarea id="pxText" autocomplete="off" spellcheck="false" aria-label="Список прокси" placeholder="По одному адресу на строку"></textarea>
+      <div id="pxSample"></div>
+      <div class="end"><button class="soft" id="pxPreview">Проверить формат</button><button class="primary" id="pxCommit" disabled>Импортировать</button></div>
+    </div>
+    <div id="pxOut" hidden>
+      <p>Экспорт содержит пароли и профили VLESS в открытом виде. Для переноса всех настроек выберите CSV.</p>
+      <p id="pxOmit" hidden>Формат без авторизации удалит логины и пароли из TXT.</p>
+      <div class="end"><button class="primary" id="pxDownload">Сохранить файл</button></div>
+    </div>
+  </div>
+</dialog>
+<dialog id="preview">
+  <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+  <div id="player"></div>
+</dialog>
+<dialog id="quitDialog">
+  <h2>Выключить XDrop?</h2>
+  <p>Загруженные файлы останутся на компьютере. Чтобы снова открыть XDrop, запустите приложение ещё раз.</p>
+  <div class="end"><button class="plain dismiss">Отмена</button><button class="primary" id="off">Выключить</button></div>
+</dialog>
+</body>
+</html>

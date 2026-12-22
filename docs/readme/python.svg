@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="102" height="34" viewBox="0 -3 102 34" role="img" aria-label="Python 3.8+">
+  <rect x=".5" y=".5" width="101" height="27" rx="8" fill="#fff0c6" stroke="#714101" stroke-opacity=".16"/>
+  <g transform="translate(8 6) scale(.67)" fill="none" stroke="#714101" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m7.6 6-5.4 6 5.4 6M16.4 6l5.4 6-5.4 6M14 3 10 21"/>
+  </g>
+  <text x="29" y="18.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#714101" textLength="63" lengthAdjust="spacingAndGlyphs">Python 3.8+</text>
+</svg>

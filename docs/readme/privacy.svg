@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="116" height="34" viewBox="0 -3 116 34" role="img" aria-label="No telemetry">
+  <rect x=".5" y=".5" width="115" height="27" rx="8" fill="#dbf4f3" stroke="#115c60" stroke-opacity=".16"/>
+  <g transform="translate(8 6) scale(.67)" fill="none" stroke="#115c60" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/>
+  </g>
+  <text x="29" y="18.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#115c60" textLength="77" lengthAdjust="spacingAndGlyphs">No telemetry</text>
+</svg>

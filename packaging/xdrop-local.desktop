@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=XDrop
+GenericName=X media downloader
+GenericName[ru]=Загрузчик медиа из X
+GenericName[zh_CN]=X 媒体下载器
+Comment=Save videos, photos and GIFs from public X posts
+Comment[ru]=Скачивание видео, фотографий и GIF из открытых постов X
+Comment[zh_CN]=从公开的 X 帖子下载视频、照片和 GIF
+Exec=xdrop-local
+Icon=xdrop-local
+Categories=Network;FileTransfer;
+Keywords=X;Twitter;download;media;video;
+Keywords[ru]=Твиттер;скачать;видео;фото;X;Twitter;
+Terminal=false
+StartupNotify=false

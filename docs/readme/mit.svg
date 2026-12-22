@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="103" height="34" viewBox="0 -3 103 34" role="img" aria-label="MIT License">
+  <rect x=".5" y=".5" width="102" height="27" rx="8" fill="#c9f8e3" stroke="#055a40" stroke-opacity=".16"/>
+  <g transform="translate(8 6) scale(.67)" fill="none" stroke="#055a40" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3 3.8 6.2v5.1c0 4.7 3.7 8.2 8.2 10.1 4.5-1.9 8.2-5.4 8.2-10.1V6.2Z"/><path d="m8.3 12 2.4 2.5 5.2-5.2"/>
+  </g>
+  <text x="29" y="18.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#055a40" textLength="64" lengthAdjust="spacingAndGlyphs">MIT License</text>
+</svg>

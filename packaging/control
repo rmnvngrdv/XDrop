@@ -1,0 +1,13 @@
+Package: xdrop-local
+Version: 2.2.4
+Section: net
+Priority: optional
+Architecture: all
+Maintainer: XDrop Local <xdrop@localhost.invalid>
+Depends: python3 (>= 3.8), ca-certificates, xdg-utils, ffmpeg, curl (>= 7.68)
+Suggests: libsecret-tools, xdg-user-dirs, fonts-noto-cjk
+Description: Save media from public X posts using a local browser interface
+ XDrop saves photos and MP4 files to a local folder with optional
+ GIF and MP3 exports using FFmpeg. The local UI supports Russian, English
+ and Simplified Chinese. History and author folders are optional.
+ Public post metadata is requested from FxTwitter or VxTwitter.
