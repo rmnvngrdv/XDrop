@@ -13,11 +13,17 @@
   }
   function task(button, action) {
     button.onclick = async () => {
-      button.disabled = true;
+      // The modal makes its opener inert. Leave it focusable for close.
+      if (button!==el('Btn')) button.disabled = true;
       message();
       try { await action(); }
       catch (e) { message(e.message, true); }
-      finally { button.disabled = false; }
+      finally {
+        button.disabled = false;
+        if (document.activeElement===document.body && button.isConnected && button.getClientRects().length) {
+          button.focus({preventScroll:true});
+        }
+      }
     };
   }
   function node(tag, value = '', className = '') {
@@ -199,6 +205,7 @@
   };
   function clearDraft() {
     pending = null;
+    fieldProblem(el('Text'),'#pxTextError');
     el('Sample').replaceChildren();
     el('Commit').disabled = true;
   }
@@ -257,6 +264,11 @@
   }
   task(el('Preview'),async () => {
     clearDraft();
+    if (!el('Text').value.trim()) {
+      fieldProblem(el('Text'),'#pxTextError',t('Вставьте список прокси или выберите файл.'));
+      el('Text').focus();
+      return;
+    }
     const draft = {...output(), text:el('Text').value, country:el('Area').value, protocol:el('Proto').value,
       network:el('Net').value, method:el('Method').value, remember:el('Remember').checked};
     pending = draft;
@@ -265,11 +277,14 @@
     pending.revision = result.revision;
     const sample = el('Sample');
     sample.append(node('b',t('Верных строк')+' '+result.valid+' · '+t('Дубли')+' '+result.duplicates.length+' · '+t('Всего после импорта')+' '+result.total));
-    if (result.errors.length) sample.append(node('div',t('Ошибка в строках')+' '+result.errors.slice(0,20).join(', '),'bad'));
+    if (result.errors.length) {
+      fieldProblem(el('Text'),'#pxTextError',t('Ошибка в строках')+' '+result.errors.slice(0,20).join(', '));
+      el('Text').focus();
+    }
     if (result.duplicates.length) sample.append(node('div',t('Дубли')+' · '+result.duplicates.slice(0,20).join(', ')));
     for (const r of result.sample) sample.append(node('div',[r.line,flag(r.country),address(r),protocols[r.protocol],r.auth ? '••••••' : '—'].join('   ')));
     el('Commit').disabled = !result.valid || !!result.errors.length;
-    sample.scrollIntoView({block:'nearest'});
+    if (!result.errors.length) sample.scrollIntoView({block:'nearest'});
   });
   async function update(op, fields) {
     const scroll=el('List').hidden ? 0 : box.scrollTop;
@@ -278,6 +293,7 @@
     editor('');
     load(data);
     box.scrollTop=scroll;
+    if (op==='import') el('Import').focus({preventScroll:true});
     if (post && !running && !looking) reset();
     if (data.cleanupWarning) message(t('Предыдущая запись могла остаться в связке ключей. Удалите её вручную.'),true);
     else message(t('Изменения сохранены.'));
@@ -312,14 +328,16 @@
   task(el('Reset'),async () => {
     if (confirm(t('Сбросить список и перейти на прямое подключение?'))) await update('reset',{confirm:true});
   });
+  let openRequest=0;
   task(el('Btn'), async () => {
+    const request=++openRequest;
     editor('');
     box.showModal();
 
     el('Count').textContent = '…';
     el('List').hidden = true;
     const data = await call('list');
-    if (!box.open) return;
+    if (request!==openRequest || !box.open) return;
     load(data);
     el('List').hidden = false;
     box.scrollTop=savedScroll;
@@ -336,6 +354,8 @@
     if (box.open && !el('List').hidden) savedScroll=box.scrollTop;
   });
   box.addEventListener('close', () => {
+    if (box.open) return;
+    ++openRequest;
     maskPasswords();
     clearDraft();
     el('Text').value = el('Upload').value = '';
@@ -345,6 +365,7 @@
     selected.clear();
     exportIds=[];
     message();
+    if (document.activeElement===document.body) el('Btn').focus({preventScroll:true});
   });
   setInterval(async () => {
     if (stopped || quitting || !el('Auto').checked || !state?.rows.length) return;

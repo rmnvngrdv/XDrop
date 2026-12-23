@@ -905,6 +905,8 @@ form:has(#url[aria-invalid=true]),.pathEntry:has([aria-invalid=true]){border-col
 #historyDialog .record:focus-visible{outline-offset:-3px}
 #entries>p .plain{color:var(--green)}
 #historyError{overflow-wrap:anywhere}
+#pm #pmRateError,#px #pxTextError{color:var(--warn);font-size:14px;overflow-wrap:anywhere;margin-top:8px}
+#pm #pmRate[aria-invalid=true],#px #pxText[aria-invalid=true]{border-color:var(--warn)}
 #queueProgress,#summary,#current,.feedback,#lineCount,#pmBalance{font-variant-numeric:tabular-nums}
 @media(max-width:700px){
   #entryHint{min-height:44px;padding:6px 3px 0;font-size:13px}

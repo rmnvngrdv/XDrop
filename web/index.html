@@ -442,6 +442,7 @@
         <label for="pmRate"><span id="pmUnit"></span><input id="pmRate" type="text" inputmode="decimal" maxlength="12" autocomplete="off" aria-describedby="pmFxHint"><span>RUB</span></label>
         <button id="pmSetRate" class="soft">Применить</button>
       </div>
+      <p class="problem" role="alert" id="pmRateError" hidden></p>
       <div class="fxFoot">
         <small id="pmFxHint">Используем курсы не старше 7 дней. Курс сайта или банка может отличаться.</small>
         <button id="pmClearRate" class="plain">Сбросить курс</button>
@@ -569,6 +570,7 @@
         <label>Совпадения<select id="pxMethod"><option value="merge">Обновить совпадения</option><option value="add">Только новые</option><option value="replace">Заменить страну</option></select></label>
       </div>
       <textarea id="pxText" autocomplete="off" spellcheck="false" aria-label="Список прокси" placeholder="По одному адресу на строку"></textarea>
+      <p class="problem" role="alert" id="pxTextError" hidden></p>
       <div id="pxSample"></div>
       <div class="end"><button class="soft" id="pxPreview">Проверить формат</button><button class="primary" id="pxCommit" disabled>Импортировать</button></div>
     </div>
