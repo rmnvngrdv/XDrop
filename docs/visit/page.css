@@ -170,7 +170,7 @@ section { padding: 75px 0; position: relative }
 h2 { font-size: clamp(32px,3.8vw,52px); line-height: 1.13; letter-spacing: -.037em; font-weight: 800 }
 .lead { margin-top: 16px; color: var(--copy); font-size: 17px }
 #tour { background: var(--card) }
-#tour .shell>h2, #tour .shell>.lead { text-align: center }
+#tour .shell>h2, #tour .shell>.lead { text-align: center; text-wrap: balance }
 .how { align-items: flex-start; gap: 4%; justify-content: space-between; margin-top: 44px; min-width: 0; padding: 0; border: 0; position: relative }
 .step, .visually { position: absolute; height: 1px; width: 1px; opacity: 0; overflow: hidden }
 .choices { width: 33%; display: grid; gap: 9px }
@@ -197,9 +197,12 @@ label>span:last-child { display: block; color: var(--copy); margin: 7px 0 0 46px
 .zoom .big { position: relative }
 .zoom .big a { position: absolute; inset: 0; cursor: zoom-out }
 :root:has(.zoom:target,.zoom :target) { overflow: hidden }
+/* Keep keyboard navigation on the close link while a screenshot covers the page. */
+body:has(.zoom:target, .zoom :target) :is(.top, main > section, footer) { visibility: hidden }
 #install { background: var(--soft); border-block: 1px solid var(--edge) }
 #install .shell { display: grid; grid-template-columns: 1fr 1fr; gap: 6% }
 #install p { color: var(--copy) }
+#install h3 { margin: 0 0 14px; font-size: 19px; line-height: 1.4 }
 code { font: 14px/1.7 ui-monospace,monospace }
 pre { margin: 0 0 16px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--code-bg); border: 1px solid #45655e; border-radius: 15px; padding: 20px; color: var(--code) }
 .foot, .foot:visited { color: var(--accent); text-decoration: underline; text-underline-offset: 5px; font-weight: 700 }
