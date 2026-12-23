@@ -20,6 +20,13 @@
 </p>
 
 <p align="center">
+  <strong>Website</strong> &ensp;
+  <a href="https://rmnvngrdv.github.io/XDrop/">English</a> &ensp;
+  <a href="https://rmnvngrdv.github.io/XDrop/ru.html">Русский</a> &ensp;
+  <a href="https://rmnvngrdv.github.io/XDrop/zh.html">简体中文</a>
+</p>
+
+<p align="center">
   <a href="#quick-start"><strong>Quick start</strong></a> &ensp;
   <a href="#installation-on-linux">Install</a> &ensp;
   <a href="#preview-the-site-offline">Offline demo</a> &ensp;
