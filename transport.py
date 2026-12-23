@@ -17,7 +17,7 @@ ASSETS = {"index.html": "text/html; charset=utf-8", "style.css": "text/css",
           "folder.svg": "image/svg+xml", "Manrope.ttf": "font/ttf"}
 
 
-for script in ("feedback", "pager", "queue", "transfers", "settings", "history", "gallery", "collection",
+for script in ("feedback", "editor", "pager", "queue", "transfers", "settings", "history", "gallery", "collection",
                "viewer", "proxies", "money", "proxymania", "start"):
     ASSETS[script + ".js"] = "text/javascript"
 

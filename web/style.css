@@ -935,3 +935,42 @@ form:has(#url[aria-invalid=true]),.pathEntry:has([aria-invalid=true]){border-col
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
   button:active:not(:disabled),.cover:hover img{transform:none}
 }
+
+/* The home action only changes which local panel is visible. */
+button.brand{background:transparent;padding:0;border-radius:10px;line-height:1.35}
+button.brand:hover:not(:disabled){color:var(--green)}
+#workLinks{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;color:var(--green);font-size:14px;margin:0 auto 13px}
+#workLinks button,#resumeStatus{height:auto;min-height:36px;font-size:14px;padding:7px 12px;color:var(--green);background:var(--well);white-space:normal}
+#workLinks button:hover,#resumeStatus:hover{background:var(--mint);color:#103b2c}
+#returnEditor svg{transform:rotate(180deg);width:17px}
+#workLinks #jobBrief{font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums}
+#draftHint{margin:-3px auto 14px;max-width:640px;min-height:1.5em;font-size:14px;color:var(--sub);overflow-wrap:anywhere}
+#quitDraft{font-weight:750}
+#resumeStatus{margin-top:12px}
+.found #workLinks{justify-content:flex-start}
+.found #returnEditor{margin-right:auto}
+.found #destination{margin:0 0 12px}
+body:has(#workLinks:not([hidden])) .illustration{max-width:min(235px,50vw)}
+body:has(#workLinks:not([hidden])) #home p{margin-bottom:20px}
+#afterBatch{flex-wrap:wrap}
+#retryBatch,#editFailed,#afterBatch button{min-height:40px;height:auto;white-space:normal;padding:8px 11px;max-width:100%}
+@media(max-width:700px){
+  #workLinks{gap:6px}
+  #jobBrief{width:100%;font-size:13px}
+  #workLinks button,#draftHint{font-size:13px}
+  #draftHint{min-height:3em}
+  #workLinks #jobBrief{min-height:1.5em}
+  #afterBatch .soft{width:auto}
+  #afterBatch{gap:5px}
+  #queue .row{padding-left:0}
+}
+@media(max-width:365px){
+  #draftHint{min-height:4.5em}
+}
+@media(max-height:540px){
+  body:not(.found) .illustration{display:none}
+  #home p{margin:5px auto 14px}
+  header{padding-top:10px}
+  main,.found main{padding-block:14px}
+  footer{padding-block:10px}
+}

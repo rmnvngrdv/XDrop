@@ -314,7 +314,7 @@ function filterGallery() {
   return loadGallery({...initialPlace(),limit:previous.limit,...(saved || {}),...next});
 }
 function releaseView(view,keepalive=false) {
-  if (view) api('gallery',{op:'close',view},keepalive).catch(()=>{});
+  if (view && !stopped) api('gallery',{op:'close',view},keepalive).catch(()=>{});
 }
 function stopGallery(keepalive=false) {
   cancelGalleryRequests();

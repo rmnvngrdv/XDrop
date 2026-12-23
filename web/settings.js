@@ -11,8 +11,12 @@ setTheme(document.documentElement.dataset.theme);
 themeButton.onclick = async () => {
   themeButton.disabled = true;
   const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  try { config.theme = (await api('set_theme',{theme})).theme; setTheme(config.theme); }
-  catch (e) { say(e.message); }
+  try {
+    config.theme = (await api('set_theme',{theme})).theme;
+    setTheme(config.theme);
+    feedback.resolve($('#operationProblem'),'theme');
+  }
+  catch (e) { say(e.message,'error','theme'); }
   finally { themeButton.disabled = false; }
 };
 function displayFolder(path) {
@@ -139,13 +143,19 @@ $('#applyFolder').onclick = async () => {
 
 async function openFolder(event) {
   const fromReport = event?.currentTarget?.id === 'batchFolder';
-  const currentPost = event?.currentTarget?.id === 'openDestination' && config.byAuthor && post;
-  try { await api('folder',fromReport ? {report:reportId} : currentPost ? {post:post.key} : {}); }
-  catch(e) { $('#helpDialog').close(); say(e.message); }
+  const currentPost = event?.currentTarget?.id === 'openDestination' && config.byAuthor && !result.hidden && post;
+  try {
+    await api('folder',fromReport ? {report:reportId} : currentPost ? {post:post.key} : {});
+    feedback.resolve($('#operationProblem'),'openFolder');
+  }
+  catch(e) { $('#helpDialog').close(); say(e.message,'error','openFolder'); }
 }
 document.querySelectorAll('.folderBtn').forEach(button => button.onclick = openFolder);
 $('#about').onclick = () => $('#helpDialog').showModal();
-$('#quit').onclick = () => $('#quitDialog').showModal();
+$('#quit').onclick = () => {
+  $('#quitDraft').hidden=!pendingDraft();
+  $('#quitDialog').showModal();
+};
 for (const d of document.querySelectorAll('dialog')) {
   d.querySelector('.dismiss').onclick = () => d.close();
   d.addEventListener('click', e => {
@@ -161,14 +171,8 @@ $('#off').onclick = async () => {
   try {
     const reply = await api('quit');
     if (reply?.ok !== true) throw new Error(t('XDrop не подтвердил выключение.'));
-    feedback.clear(notice);
-    $('#alerts').hidden = true;
-    document.body.className = 'stopped';
-    $('.led').classList.add('offline');
-    $('.led + span').textContent = t('Выключено');
-    stopped = true;
-    $('#endScreen').hidden = false;
-    $('#endScreen').focus();
+    if (!stopped) lifecycle?.postMessage('quit');
+    endSession();
   } catch(e) { say(e.message); }
   finally {
     quitting = false;
@@ -193,7 +197,7 @@ function showFormats() {
 const settingsDialog = $('#settingsDialog'), journal = $('#historyDialog');
 function showLayout() {
   $('#sortNote').hidden = !config.byAuthor;
-  if (config.byAuthor && post) {
+  if (config.byAuthor && !result.hidden && post) {
     const actual = config.folder.replace(/\/$/,'') + '/' + post.handle;
     $('#destinationPath').textContent = actual;
     $('#openDestination').title = t('Открыть ') + actual;
@@ -209,7 +213,6 @@ function repaint() {
   showLayout();
   showFormats();
   showRecovery();
-  say();
   if (post) {
     const previous = cards;
     render();
@@ -220,7 +223,7 @@ function repaint() {
       if (old.saved && old.grouped === config.byAuthor) savedFeedback(c,old.saved,old.savedId);
     });
   }
-  if (!queue.hidden && lastReport) {
+  if (lastReport) {
     drawReport();
     reportBatch(lastReport);
   }

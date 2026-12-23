@@ -56,6 +56,7 @@
 644 web/OFL.txt
 644 web/app.js
 644 web/collection.js
+644 web/editor.js
 644 web/feedback.js
 644 web/folder.svg
 644 web/gallery.js

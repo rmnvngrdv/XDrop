@@ -81,7 +81,7 @@ const feedback = (() => {
   document.addEventListener('focusin',avoidFocus);
   window.addEventListener('resize',avoidFocus);
   window.addEventListener('scroll',avoidFocus,{passive:true});
-  for (const host of [notice,$('#pxMsg'),$('#pmMessage'),$('#historyMessage')]) {
+  for (const host of [notice,$('#operationProblem'),$('#pxMsg'),$('#pmMessage'),$('#historyMessage')]) {
     host.classList.add('message');
     host.addEventListener('focusin',()=>tick(host));
     host.addEventListener('focusout',()=>queueMicrotask(()=>tick(host)));
@@ -122,9 +122,15 @@ const feedback = (() => {
     host.hidden=!text;
     avoidFocus();
   }
-  return {show,clear,warning};
+  function resolve(host,key) {
+    if (active.get(host)?.key===key) clear(host);
+  }
+  return {show,clear,warning,resolve};
 })();
 function say(text='', kind='error', key='home') {
+  const failure=$('#operationProblem');
+  if (text && kind==='error') return feedback.show(failure,text,kind,key);
+  if (!text || kind==='success') feedback.resolve(failure,key);
   feedback.show(notice,text,kind,key);
 }
 function problem(id, text='') {

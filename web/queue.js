@@ -122,83 +122,107 @@ function reportBatch(data) {
   $('#editFailed').textContent = t('Исправить ссылки (') + failedLinks.length + ')';
   $('#afterBatch').hidden = live;
 }
-async function runBatch(restore = '', retry = false) {
+function showBatch(job, snapshot, navigate) {
+  queueId=reportId=job;
+  reportInput=snapshot;
+  reportPath='';
+  reportRows=[];
+  reportPages.reset();
+  drawReport();
+  lastReport=null;
+  failedLinks=[];
+  config.pending=null;
+  $('#recovery').hidden=$('#retryActions').hidden=$('#reportFolder').hidden=true;
+  $('#pauseBatch').hidden=$('#afterBatch').hidden=$('#batchFolder').hidden=true;
+  $('#queueTitle').textContent=t('Подготовка списка…');
+  $('#summary').textContent=$('#current').textContent='';
+  $('#queueProgress').removeAttribute('value');
+  $('#stopBatch').hidden=$('#stopBatch').disabled=false;
+  $('#resumeStatus').hidden=true;
+  if (navigate) pane('queue');
+  else showWork();
+}
+function pausePolling(error) {
+  $('#queueTitle').textContent=t('Ход загрузки недоступен');
+  $('#current').textContent=error.message;
+  $('#resumeStatus').hidden=false;
+  $('#pauseBatch').disabled=$('#stopBatch').disabled=true;
+  showWork();
+}
+async function pollBatch() {
+  const job=queueId;
+  if (!job || stopped) return;
+  $('#resumeStatus').hidden=true;
+  let original=reportInput?.text.split(/\r?\n/);
+  while (job===queueId && !stopped) {
+    if (quitting) { await new Promise(resolve=>setTimeout(resolve,120)); continue; }
+    const offset=reportRows.length;
+    let data;
+    try {
+      data=await api('batch_status',{job,offset,input:!reportInput});
+    } catch(e) {
+      if (job!==queueId || stopped) return;
+      if (e.message===t('Список больше недоступен. Обновите страницу.')) {
+        $('#queueTitle').textContent=t('Ход загрузки недоступен');
+        $('#current').textContent=e.message;
+        $('#pauseBatch').hidden=$('#stopBatch').hidden=true;
+        $('#afterBatch').hidden=!reportInput;
+        break;
+      }
+      // Only an explicit status check resumes polling. Never resubmit the job.
+      return pausePolling(e);
+    }
+    if (job!==queueId || stopped) return;
+    if (!reportInput) {
+      reportInput={text:data.text,gif:data.gif,kinds:data.kinds,persist:data.durable};
+      original=reportInput.text.split(/\r?\n/);
+      delete data.text;
+    }
+    for (const row of data.rows) {
+      const link=original[row.line-1];
+      reportRows.push([row,link]);
+      if (row.errors.length && !row.cancelled) failedLinks.push({link,valid:!!row.ident});
+    }
+    if (data.rows.length && reportRows.length>=data.completed) drawReport();
+    lastReport=data;
+    reportBatch(data);
+    showWork();
+    if (reportRows.length<data.completed) continue;
+    if (!data.active) break;
+    await new Promise(resolve=>setTimeout(resolve,450));
+  }
+  if (job===queueId) {
+    running=false;
+    queueId='';
+    sync();
+  }
+}
+$('#resumeStatus').onclick=()=>pollBatch();
+async function runBatch(restore='',retry=false) {
   if (running || looking || quitting || stopped) return;
-  running = true;
-  cancelling = false;
+  const revision=editorRevision, turn=navigation;
+  const fresh=!restore && !retry;
+  const snapshot=fresh ? snapshotEditor() : null;
+  running=true;
+  cancelling=false;
   say();
-  setMode(true);
   sync();
   try {
     if (!config.folder) await configure();
     if (config.pending && !restore) throw new Error(t('Сначала продолжите или удалите сохранённую очередь.'));
-    const request = retry ? {job:reportId} : {text:input.value,gif:animation.value === 'gif',kinds:selectedKinds()};
-    request.folder = config.folder;
-    request.persist = $('#persist').checked;
-    request.byAuthor = !!config.byAuthor;
-    queueId = restore === 'pending' ? (await restoreQueue()).job :
+    const request=retry ? {job:reportId} : {...snapshot,folder:config.folder,byAuthor:!!config.byAuthor};
+    const job=restore==='pending' ? (await restoreQueue()).job :
       restore || (await api(retry ? 'batch_retry' : 'batch',request)).job;
-    $('#recovery').hidden = true;
-    config.pending = null;
-    reportId = queueId;
-    reportPath = '';
-    reportRows = [];
-    reportPages.reset();
-    drawReport();
-    lastReport = null;
-    failedLinks = [];
-    $('#retryActions').hidden = $('#reportFolder').hidden = true;
-    let needsInput = !!restore || retry;
-    form.hidden = true;
-    document.body.classList.add('found');
-    queue.hidden = false;
-    $('#log').replaceChildren();
-    $('#pauseBatch').hidden = true;
-    $('#queueTitle').textContent = t('Подготовка списка…');
-    $('#summary').textContent = '';
-    $('#current').textContent = '';
-    $('#queueProgress').removeAttribute('value');
-    $('#afterBatch').hidden = $('#batchFolder').hidden = true;
-    $('#stopBatch').hidden = $('#stopBatch').disabled = false;
-    window.scrollTo(0,0);
-    let offset = 0, original = input.value.split(/\r?\n/);
-    while (!stopped) {
-      if (quitting) { await new Promise(resolve=>setTimeout(resolve,120)); continue; }
-      const data = await api('batch_status',{job:queueId,offset,input:needsInput});
-      if (needsInput) {
-        input.value = data.text;
-        $('#persist').checked = data.durable;
-        kinds.forEach(box => box.checked = data.kinds.includes(box.value));
-        animation.value = data.gif ? 'gif' : 'mp4';
-        original = input.value.split(/\r?\n/);
-        needsInput = false;
-      }
-      for (const row of data.rows) {
-        reportRows.push([row,original[row.line-1]]);
-        if (row.errors.length && !row.cancelled)
-          failedLinks.push({link:original[row.line-1], valid:!!row.ident});
-      }
-      if (data.rows.length && offset+data.rows.length>=data.completed) drawReport();
-      lastReport = data;
-      offset += data.rows.length;
-      reportBatch(data);
-      if (offset < data.completed) continue;
-      if (!data.active) break;
-      await new Promise(resolve => setTimeout(resolve, 450));
-    }
+    const navigate=turn===navigation && revision===editorRevision;
+    if (fresh) clearSubmitted(revision);
+    showBatch(job,snapshot,navigate);
   } catch(e) {
-    if (!stopped && !queue.hidden && queueId) {
-      $('#queueTitle').textContent = t('Ход загрузки недоступен');
-      $('#current').textContent = t('Обновите страницу, чтобы проверить очередь.');
-      $('#afterBatch').hidden = false;
-      $('#stopBatch').hidden = true;
-    }
+    running=false;
     say(e.message);
   } finally {
-    running = false;
-    queueId = '';
     sync();
   }
+  if (queueId) await pollBatch();
 }
 $('#pauseBatch').onclick = async () => {
   if (!queueId || !lastReport) return;
@@ -232,26 +256,14 @@ $('#stopBatch').onclick = async () => {
     say(e.message);
   }
 };
-function showEditor(clear) {
-  if (running) return;
-  if (clear) input.value = '';
-  manual = true;
-  draft = '';
-  form.hidden = false;
-  queue.hidden = true;
-  $('#log').replaceChildren();
-  reset();
-  input.focus();
-}
-$('#retryBatch').onclick = () => runBatch('', true);
+$('#retryBatch').onclick = () => runBatch('',true);
 $('#editFailed').onclick = () => {
-  if (running || !failedLinks.length) return;
-  input.value = failedLinks.map(f => f.link).join('\n');
-  showEditor(false);
-  input.setSelectionRange(0,0);
+  if (failedLinks.length) replaceEditor(failedLinks.map(f=>f.link).join('\n'),reportInput);
 };
-$('#editBatch').onclick = () => showEditor(false);
-$('#newBatch').onclick = () => showEditor(true);
+$('#editBatch').onclick = () => {
+  if (reportInput) replaceEditor(reportInput.text,reportInput);
+};
+$('#newBatch').onclick = () => replaceEditor('');
 
 async function restoreQueue() {
   const permissions = {};
