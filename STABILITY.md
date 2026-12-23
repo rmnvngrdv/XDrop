@@ -1,5 +1,22 @@
 # XDrop validation notes
 
+## 2.3.0-rc.1 · Local gallery candidate
+
+On Linux Mint 22.1, compare the 2.2.4 runtime and the candidate on the same generated tree. The table shows medians of three trials per version, alternating the order. Times in milliseconds include the local API and layout of 24 cards in headless Chromium 143. Each trial starts a fresh process with Python 3.12.3 and a fresh browser context. A warm open closes and reopens Gallery in the same process. Filesystem caches may stay warm.
+
+| Files | First cards, 2.2.4 | First cards, candidate | Full scan, 2.2.4 | Full scan, candidate | Warm first, 2.2.4 | Warm first, candidate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10,000 | 1,540 | 364 | 1,541 | 1,043 | 984 | 354 |
+| 50,000 | 7,884 | 1,418 | 7,884 | 4,825 | 5,313 | 1,261 |
+| 100,000 | 14,795 | 2,270 | 14,795 | 8,527 | 9,778 | 2,059 |
+| 960 mixed | 3,046 | 232 | 3,046 | 3,140 | 136 | 132 |
+
+Generate tiny unique files in the root and 24 author folders, 10% tagged and 5% starred. The mixed sample includes 40 files of about 8 MiB each and 1 ms extra latency per checksum. Full mixed verification took 94 ms longer. A physical slow or removable disk still needs testing. FFmpeg was off for these measurements.
+
+With 100,000 files, total gallery JSON through the final count fell from 19,175,011 to 11,570 bytes. Peak server RSS fell from 399.8 to 169.2 MiB. Live JavaScript heap after forced garbage collection fell from 16.63 to 1.66 MiB. Each version hashed each file once across the two opens. Directory enumeration and sorting still precede the first page. Server-side filters can take longer than local array filtering. In these trials, candidate search and filter actions took at most 200 ms after excluding the 120 ms text debounce. Timings depend on system load and storage.
+
+Run the offline suite including `tests/test_library.py` against all three runtime trees with `sh packaging/check.sh`. Also test the browser on an empty profile with a separately copied synthetic media tree. Check the preview before confirming, repeat the import, restart and verify the restored count, tags and favorites. Verify cancellation and failed writes with both new and existing databases. Test the old runtime on the same temporary profile and check that original media, the download index, queue, history and preferences remain intact.
+
 ## 2.2.4
 
 The runtime and browser assets match 2.2.4-rc.1 apart from the version string. The package check now preserves archived file modes when extracting into a private staging directory. On Linux Mint 22.1 with Python 3.12.3, the candidate passed 157 offline tests in each of the source, portable and extracted Debian trees. The package check rebuilt both files byte for byte with extra local files present in the build directory.

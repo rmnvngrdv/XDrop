@@ -22,6 +22,8 @@ XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" \
 
 Open the printed address on this computer. Test keyboard navigation, narrow and wide windows, light and dark themes and the affected paths in Russian, English and Simplified Chinese. The user interface is served by the Python launcher. Opening the HTML directly will bypass session setup.
 
+For gallery work, use synthetic files and separate source and destination profiles. Test an empty destination index, renamed files, identical copies with different tags, a missing folder, concurrent tabs, cancellation and repeated import. Check that media and the duplicate index stay byte-identical. Keep all collection exports private.
+
 ## Reproducing packages
 
 Run `sh packaging/check.sh` from a clean checkout. It checks the installed size against the extracted files, rebuilds from the portable source archive and compares both output files byte for byte. It uses `/dev/shm` for the second build when writable. To compare machines, use the same commit, the same `SOURCE_DATE_EPOCH` (or unset it on both systems) and compare the SHA-256 lines in the build logs. For differences, record the versions of dpkg-deb, xz, GNU tar and gzip.

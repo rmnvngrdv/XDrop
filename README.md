@@ -61,6 +61,8 @@ Open the folder or expand a post to see its files. If a link fails, retry it wit
 
 ## Quick start
 
+This checkout contains **2.3.0-rc.1** for local testing. The installation examples below refer to the public 2.2.4 release. Use the [isolated profile](#portable-installation) to try the candidate. Back up your media and profile before testing with your own files.
+
 With Python 3.8 or later installed, run this command from the project directory.
 
 ```sh
@@ -143,6 +145,8 @@ XDrop remembers the language you choose in Settings. Russian, English and Simpli
 
 «Сверить баланс» обновляет только сумму на счёте ProxyMania. При оплате картой на сайте она может остаться нулевой. Цену можно посмотреть и без пополнения счёта. Выбери «Настройки» → «Валюта ProxyMania» → USD, чтобы видеть оценки в долларах с русским интерфейсом. Под балансом выбери «Свой курс» и введи количество рублей за доллар или запроси курс Банка России. Списание со счёта всегда в рублях.
 
+В версии 2.3.0-rc.1 для переноса коллекции дождись проверки галереи и выбери «Экспорт коллекции». Скопируй медиа отдельно, укажи новую папку загрузок и открой «Импорт коллекции» в галерее. Выбери JSON, проверь совпадения и подтверди импорт. В файле видны теги и контрольные суммы. Храни его в надёжном месте.
+
 ### 快速入门
 
 在项目目录中运行 `sh run.sh`，或从应用菜单启动已安装的 XDrop。点击齿轮图标，在第一个下拉框中选择“简体中文”，然后点击“Сохранить”保存。粘贴一条公开帖子链接并点击“查找媒体”。点击“链接示例”可在本地查看虚构的示例地址，输入内容会保留，也不会发起网络请求。批量下载时，每行粘贴一条链接或导入 UTF-8 文本文件，选择媒体类型并点击“全部下载”。输入框下方显示保存位置。可以在设置中启用作者文件夹和下载历史。
@@ -150,6 +154,8 @@ XDrop remembers the language you choose in Settings. Russian, English and Simpli
 使用顶部的地球图标导入 TXT 或 CSV 代理列表。选择连接模式并点击应用。默认直接连接。可在代理窗口打开 ProxyMania，手动添加选中的代理。仅在本地窗口中输入 API 密钥。连接前可勾选“将 API 密钥保存到系统密钥环”，以便下次自动连接。
 
 点击“核对余额”可单独刷新账户余额。余额不足时仍可查看报价。可在设置或账户余额下方选择显示货币。自动模式下，简体中文界面默认显示人民币。选择“手动汇率”并输入每元人民币对应的卢布数，或主动获取俄罗斯央行汇率。换算金额仅供参考，实际扣款以卢布为准。
+
+在 2.3.0-rc.1 中，等媒体库检查完成后，点击“导出媒体库”。请另行复制媒体文件，选好新的下载文件夹，再打开媒体库并点击“导入媒体库”。选择 JSON 文件，核对匹配结果后确认导入。文件中包含未加密的标签和校验值，请妥善保管。
 
 ## Download a post or a list
 
@@ -248,13 +254,32 @@ For example, `{date}_{id}_{num}` produces a name such as `2026-12-20_123456_01.m
 
 ## Gallery and history
 
-**Gallery** works offline, even when history is off. It shows files XDrop indexed in the selected folder and its immediate author subfolders. The first scan verifies file contents, so it can take a while for large collections. Refresh after downloading.
+**Gallery** works offline with history turned off. It shows verified downloads and files restored from a collection in the selected folder and its immediate author subfolders. Refresh after downloading.
+
+In 2.3.0-rc.1 the gallery lists eligible files in modification order, newest first. The first cards appear while file verification continues. The count and search results grow as XDrop checks more files. Select **Show more** to add up to 24 cards at a time. Two tabs can share the same scan. Closing the last gallery stops pending checks. Unchanged files can reuse their checksums until XDrop exits.
 
 - Star favorites and add up to 12 tags per file, each up to 40 characters.
 - Search by filename, author or tag. Click a tag for an exact match.
-- Names, tags and favorites stay on this computer. Moving or renaming a file can disconnect its tags.
+- Local marks depend on the file path and contents. Export before moving or renaming files.
 
-**History** is off by default. Enable it to record new successful downloads. Turn it off to stop recording.
+### Transfer a collection in 2.3.0-rc.1
+
+1. **Export on the source.** Open Gallery and let verification finish. Choose **Export collection → Save JSON**. The browser saves `xdrop-collection.json` with every verified file, including files hidden by a filter and files without marks.
+2. **Copy your media separately.** Keep the same relative names and author folders when possible. Keep the originals until you have checked the copy. XDrop never copies, moves or deletes media during transfer.
+3. **Choose the destination.** Point XDrop at the copied download folder. An empty profile works. Open Gallery and choose **Import collection → Choose JSON** even if the gallery has no cards.
+4. **Review and confirm.** Check matches, missing files, ambiguous copies, changed marks and tag conflicts. Cancel to leave the collection alone. Choose **Import collection** to save all matched files in one transaction. Keep the folder unchanged during the check and save. If the contents or marks change, refresh and try again.
+
+XDrop compares file size and SHA-256. It first reserves matches with the same relative path fingerprint. A renamed file can match when exactly one source and one destination remain for that content. Missing, changed and ambiguous files stay out of the import. Only regular MP4, GIF, JPG, PNG, WebP and MP3 files in the download folder or a single author directory (1–30 ASCII letters, digits or underscores) qualify. Symbolic links are skipped.
+
+Local tags come first. New tags are added once, ignoring case. Either star keeps the file starred. If the merged set exceeds 12 tags, the file joins the gallery with its local tags and star unchanged. Repeating an unchanged transfer does not duplicate marks. The report counts changes to marks separately from newly visible files.
+
+The UTF-8 JSON uses format `xdrop-collection`, version `1`, a random per-scan `salt`, a `total` count and an `items` array. Each entry has `size` in bytes, `sha256`, `pathId`, `favorite` and `tags`. The path fingerprint is SHA-256 of the 16 decoded salt bytes followed by the relative Linux path bytes. A slash separates an optional author directory from the filename. The browser reads up to 256 MiB and submits at most 256 records per local request. The transfer limit is 100,000 records and 100,000 candidate files with matching sizes. One import can be open at a time. An idle preview expires after 15 minutes.
+
+**Keep the JSON private.** Checksums can identify known files. Path fingerprints can be tested against guesses. Tags appear in plain text and may reveal personal details. Files have no explicit name, path or author fields in the export. Import only trusted files. The JSON leaves out media bytes, history, the queue, proxy data, account credentials and download deduplication keys. It cannot replace a full backup. Earlier versions ignore the restored gallery index.
+
+### History
+
+History is off by default. Enable it to record new successful downloads. Turn it off to stop recording.
 
 - Search by author, post ID or filename. Your browser saves the matching rows, including local paths, when you export a CSV.
 - XDrop keeps entries for 30 days by default. It checks for expired entries on startup, periodically while running and when you open history. Choose **Until cleared** to keep them indefinitely.
@@ -276,7 +301,7 @@ The UI binds to IPv4 loopback. XDrop has no advertising or analytics. An online 
 | `history.sqlite3` in the same data directory | Optional post IDs, names, authors, folders, timestamps and file sizes |
 | `queue.sqlite3` and `queue.lock` | Optional unfinished queue and a lock file |
 | `proxymania.sqlite3` | Last payment request and result per API key fingerprint, including order and affected proxy IDs when available |
-| `collections.sqlite3` | File identifiers, tags and favorites |
+| `collections.sqlite3` | File identifiers, tags and favorites. A confirmed transfer also stores local path hashes, sizes and checksums for restored gallery files. |
 
 XDG_CONFIG_HOME and XDG_DATA_HOME override the corresponding roots. Both packages share the profile. File names may reveal handles and post IDs. The profile uses ordinary local files. Do not expose the server through a proxy or publish your profile. See [Security](SECURITY.md).
 

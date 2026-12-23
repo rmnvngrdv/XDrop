@@ -1,7 +1,10 @@
 'use strict';
 
 const libraryDialog = $('#galleryDialog');
-let localItems = [], visibleCount = 24, scanSequence = 0;
+const mediaGrid = $('#mediaGrid'), galleryMore = $('#galleryMore');
+const recentCards = new Map();
+let galleryView = '', shown = 0, wanted = 24, scanSequence = 0, pageSequence = 0;
+let filterTimer, pollTimer, galleryRevision = 0;
 function localPreview(item) {
   const player = $('#player');
   const el = document.createElement(item.kind === 'video' ? 'video' : item.kind === 'audio' ? 'audio' : 'img');
@@ -21,7 +24,13 @@ let taggedItem, favoritesOnly = false;
 async function annotate(item, fields) {
   const saved = await api('annotate',{id:item.id,...fields});
   Object.assign(item,saved);
-  renderedCards.delete(item);
+  recentCards.delete(item.id);
+  galleryRevision = saved.revision ?? galleryRevision;
+  if (favoritesOnly || $('#galleryQuery').value.trim()) return drawGallery();
+  if (fields.tags) {
+    const old = mediaGrid.querySelector('[data-id="'+item.id+'"]');
+    if (old) old.replaceWith(localCard(item));
+  }
 }
 function editTags(item) {
   taggedItem = item;
@@ -41,7 +50,6 @@ $('#saveTags').onclick = async () => {
   try {
     await annotate(taggedItem,{tags});
     $('#tagDialog').close();
-    drawGallery(false);
   } catch(e) { problem('#tagError',e.message); }
   finally { $('#saveTags').disabled = false; }
 };
@@ -50,11 +58,14 @@ $('#starsOnly').onclick = () => {
   $('#starsOnly').setAttribute('aria-pressed',String(favoritesOnly));
   drawGallery();
 };
-let renderedCards = new WeakMap();
 function localCard(item) {
-  if (renderedCards.has(item)) return renderedCards.get(item);
+  // Reuse recent thumbnails when toggling filters, within this scan only.
+  const key = JSON.stringify([item.favorite,item.tags]);
+  const cached = recentCards.get(item.id);
+  if (cached?.key === key) return cached.box;
   const box = document.createElement('section');
   box.className = 'tile';
+  box.dataset.id = item.id;
   const cover = document.createElement('button');
   cover.className = 'cover';
   cover.title = item.name;
@@ -97,7 +108,6 @@ function localCard(item) {
     try {
       await annotate(item,{favorite:!item.favorite});
       star.setAttribute('aria-pressed',String(item.favorite));
-      if (favoritesOnly) drawGallery(false);
     } catch(e) { problem('#galleryProblem',e.message); }
     finally { star.disabled = false; }
   };
@@ -113,57 +123,143 @@ function localCard(item) {
     }
     box.append(tags);
   }
-  renderedCards.set(item,box);
+  recentCards.set(item.id,{key,box});
+  if (recentCards.size > 72) recentCards.delete(recentCards.keys().next().value);
   return box;
 }
-function drawGallery(reset=true) {
-  const filter = $('#galleryType').value;
-  const query = $('#galleryQuery').value.toLocaleLowerCase().trim();
-  const items = localItems.filter(item => (!filter || item.kind===filter) && (!favoritesOnly || item.favorite) &&
-    (query.startsWith('#') ? item.tags.some(s => s.toLocaleLowerCase() === query.slice(1)) :
-    ('@'+item.author+' '+item.name+' '+item.tags.join(' ')).toLocaleLowerCase().includes(query)));
-  const grid = $('#mediaGrid');
-  const oldScroll = grid.scrollTop;
-  if (reset) { visibleCount = 24; grid.scrollTop = 0; }
-  $('#totalLocal').textContent = fileCount(items.length);
-  grid.replaceChildren(...items.slice(0,visibleCount).map(localCard));
-  if (!reset) grid.scrollTop = oldScroll;
-  if (!items.length) {
-    const empty = document.createElement('p');
-    empty.textContent = localItems.length ? t('Ничего не найдено') : t('В выбранной папке пока нет файлов, сохранённых через XDrop.');
-    grid.append(empty);
-  }
-  $('#galleryMore').hidden = items.length <= visibleCount;
+function scanProgress(busy, data={}) {
+  libraryDialog.dataset.scanning = String(busy);
+  $('#galleryScan').hidden = !busy;
+  $('#refreshMedia').disabled = busy;
+  $('#importCollection').disabled = busy || !galleryView;
+  $('#exportCollection').disabled = busy || !data.available;
+  if (!busy) return;
+  const bar = $('#galleryScan progress');
+  if (data.expected) {
+    bar.max = data.expected;
+    bar.value = data.checked;
+  } else bar.removeAttribute('value');
+  $('#galleryScan span').textContent = t('Проверяю файлы…') +
+    (data.expected ? ' '+data.checked+' / '+data.expected : '');
 }
-async function scanGallery() {
-  const seq = ++scanSequence;
+function galleryError(e) {
+  scanProgress(false);
+  galleryMore.hidden = true;
+  $('#totalLocal').textContent = '';
+  problem('#galleryProblem', e.message);
+}
+async function loadGallery(reset=false) {
+  clearTimeout(pollTimer);
+  if (!galleryView) return;
+  const seq = ++pageSequence;
+  galleryMore.disabled = true;
+  const offset = reset ? 0 : shown;
+  try {
+    const data = await api('gallery', {op:'page', view:galleryView, offset,
+      progress:offset>=wanted, favorites:favoritesOnly,
+      kind:$('#galleryType').value, query:$('#galleryQuery').value});
+    if (seq !== pageSequence) return;
+    if (!reset && shown && data.revision !== galleryRevision) return drawGallery();
+    galleryRevision = data.revision;
+    if (reset) {
+      mediaGrid.replaceChildren();
+      mediaGrid.scrollTop = 0;
+      shown = 0;
+    }
+    const items = data.items.slice(0,wanted-shown);
+    if (items.length) mediaGrid.append(...items.map(localCard));
+    shown += items.length;
+    $('#totalLocal').textContent = fileCount(data.total);
+    if (!shown && data.done) {
+      const empty = document.createElement('p');
+      empty.textContent = data.available ? t('Ничего не найдено') :
+        t('В выбранной папке пока нет файлов, сохранённых через XDrop.');
+      mediaGrid.replaceChildren(empty);
+    }
+    scanProgress(!data.done,data);
+    galleryMore.hidden = shown < wanted || shown >= data.total;
+    galleryMore.disabled = false;
+    if (!data.done || (shown < data.total && shown < wanted)) {
+      const nearEnd = data.expected && data.checked >= data.expected * .9;
+      pollTimer = setTimeout(()=>loadGallery(), shown < wanted || nearEnd ? 40 : 200);
+    }
+  } catch(e) { if (seq === pageSequence) galleryError(e); }
+}
+function drawGallery() {
+  clearTimeout(filterTimer);
+  problem('#galleryProblem');
+  wanted = 24;
+  return loadGallery(true);
+}
+function releaseView(view,keepalive=false) {
+  if (view) api('gallery',{op:'close',view},keepalive).catch(()=>{});
+}
+function stopGallery(keepalive=false) {
+  clearTimeout(filterTimer);
+  clearTimeout(pollTimer);
+  ++scanSequence;
+  ++pageSequence;
+  releaseView(galleryView,keepalive);
+  galleryView = '';
+  recentCards.clear();
+  mediaGrid.replaceChildren();
+  taggedItem = null;
+  shown = 0;
+  galleryMore.hidden = true;
+}
+async function scanGallery(refresh=false) {
+  stopGallery();
+  const seq = scanSequence;
   problem('#galleryProblem');
   $('#totalLocal').textContent = t('Открываю…');
+  scanProgress(true);
   try {
-    const data = await api('gallery');
-    if (seq !== scanSequence) return;
-    localItems = data.items;
-    drawGallery();
-  } catch(e) { problem('#galleryProblem',e.message); }
+    const data = await api('gallery',{op:'start',refresh});
+    if (seq !== scanSequence) return releaseView(data.view);
+    galleryView = data.view;
+    await drawGallery();
+  } catch(e) { if (seq === scanSequence) galleryError(e); }
 }
+// Other tabs can change marks, replace the scan or select a different folder.
+function syncGallery(view, state) {
+  if (!view || view !== galleryView || !state || !libraryDialog.open ||
+      document.querySelector('dialog[open]:not(#galleryDialog)')) return;
+  if (state.stale) scanGallery();
+  else if (state.revision > galleryRevision) drawGallery();
+}
+async function checkGallery() {
+  const view = galleryView;
+  if (!view || document.hidden) return;
+  try { syncGallery(view,await api('gallery',{op:'sync',view})); }
+  catch(e) { if (view === galleryView) problem('#galleryProblem', e.message); }
+}
+window.addEventListener('focus',checkGallery);
+document.addEventListener('visibilitychange',checkGallery);
+window.addEventListener('pagehide',()=>stopGallery(true));
+window.addEventListener('pageshow',e=>{
+  if (e.persisted && libraryDialog.open) scanGallery();
+});
 $('#galleryBtn').onclick = () => {
   libraryDialog.showModal();
   scanGallery();
 };
 libraryDialog.onclose = () => {
-  clearTimeout(filterTimer);
-  ++scanSequence;
-  localItems = [];
+  if (libraryDialog.open) return;
+  stopGallery();
   favoritesOnly = false;
   $('#starsOnly').setAttribute('aria-pressed','false');
-  $('#mediaGrid').replaceChildren();
   $('#galleryQuery').value = $('#galleryType').value = '';
 };
-let filterTimer;
 $('#galleryQuery').oninput = () => {
   clearTimeout(filterTimer);
-  filterTimer = setTimeout(()=>drawGallery(),120);
+  clearTimeout(pollTimer);
+  ++pageSequence;
+  galleryMore.disabled = true;
+  filterTimer = setTimeout(drawGallery,120);
 };
 $('#galleryType').onchange = () => drawGallery();
-$('#refreshMedia').onclick = scanGallery;
-$('#galleryMore').onclick = () => { visibleCount += 24; drawGallery(false); };
+$('#refreshMedia').onclick = () => scanGallery(true);
+galleryMore.onclick = () => {
+  wanted += 24;
+  loadGallery();
+};

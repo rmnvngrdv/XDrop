@@ -14,6 +14,12 @@ Opening a post sends requests to external metadata providers and media hosts as 
 
 Downloads, preferences, optional history, tags and queue checkpoints are not encrypted by XDrop. A saved queue contains the submitted text, including URL parameters. Disable queue persistence before pasting sensitive input. Clearing history does not delete the duplicate index or media. Exported CSV files contain local folder names.
 
+### Collection files
+
+Keep collection JSON out of public reports and source control. Tags and stars are readable. File sizes and SHA-256 values can identify known content, and the included salt allows someone to check guesses about relative paths. Restrict access to the browser's saved copy and any backups.
+
+Import only a trusted export after checking the chosen media directory. An import can expose matching local files in the gallery, including files the current profile has never downloaded. The preview reads local files. Confirmation records verified matches in the collection database. The importer accepts metadata only and never follows a path supplied by the manifest. A transfer does not verify who created the JSON.
+
 ## Proxy credentials
 
 Use only trusted gateways. Plain HTTP and SOCKS5 can expose authentication to the network between the desktop and the proxy. The gateway can observe destinations and traffic patterns. DNS lookups for the gateway can use the local resolver. XDrop uses curl and optionally Xray-core from the local executable search path. Maintain those dependencies and the desktop keyring as trusted system components.

@@ -21,7 +21,8 @@ Follow this guide when changing the repository with a coding assistant. Read the
 | Currency display | `rates.py` validates optional dated rates. `web/money.js` formats estimates. Keep the display currency independent of language unless set to auto. Never refresh the bank feed on a preference change. Keep currency conversion outside the payment path. Test with synthetic XML and the offline provider only. |
 | Queue | `batch.py` is the sequential worker. `checkpoint.py` stores completed rows and a pending input snapshot. Partial retries must skip completed variants. |
 | Data | `storage.py` manages XDG preferences, duplicate verification, history and CSV. `naming.py` only substitutes explicit tokens. |
-| Local library | `gallery.py` verifies indexed files and keeps thumbnails in memory. Tags are separate from history. Validate the current file before serving a cached thumbnail. |
+| Local library | `gallery.py` shares a cancellable scan between views, serves filtered pages of 24 and keeps thumbnails in memory. Tags are separate from history. Validate the current file before serving a cached thumbnail. |
+| Collection transfer | `collection.py` and `web/collection.js` transfer metadata in bounded requests. Never accept a path from JSON. Keep preview read-only, require explicit confirmation, revalidate the destination and preserve local marks on overflow. Restored files belong in the collection database, outside duplicate detection. |
 | Browser | `web/index.html` loads deferred scripts in order. `app.js` sets up state and translation, feature scripts register handlers, `start.js` starts the session last. `pager.js` handles both proxy lists and the batch report. CSS is in `style.css`. |
 | Packaging | `version.py`, `packaging/control`, `build.sh`, `run.sh` and `packaging/` define versions, installation and launches. |
 

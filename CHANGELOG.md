@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.0-rc.1 · Unreleased
+
+- Open the gallery during verification. Show progress and serve search results, media types, favorites and exact tags in groups of 24. Reuse verified checksums while the app stays open.
+- Export the entire verified collection as local JSON. Copy the media folder separately, then preview and confirm an import on a new or existing profile. Keep the JSON private.
+- Restore verified files without a previous download index. Prioritize relative matches, skip ambiguous copies and merge marks without dropping local tags or stars.
+- Keep the existing download index, queue, history and preferences. Add restored gallery entries to the collection database only after confirmation.
+- Include Russian, English and Simplified Chinese controls and help for both themes.
+
 ## 2.2.4 · 2026-12-22
 
 Public Git history starts with this release. The application and browser interface match 2.2.4-rc.1 apart from the version string.

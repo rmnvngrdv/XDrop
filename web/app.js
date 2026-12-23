@@ -74,12 +74,12 @@ function setMode(enabled) {
   iconRef(submit).setAttribute('href',enabled ? '#down' : '#find');
 }
 
-async function api(route, data = {}) {
+async function api(route, data = {}, keepalive = false) {
   let response;
   try {
     response = await fetch('/api/' + route, {
       method:'POST', headers:{'Content-Type':'application/json','X-XDrop-Token':token},
-      body: JSON.stringify(data), cache:'no-store'
+      body: JSON.stringify(data), cache:'no-store', keepalive
     });
   } catch {
     throw new Error(t('Нет связи с XDrop. Запустите приложение и обновите страницу.'));

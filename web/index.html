@@ -15,6 +15,7 @@
   <script defer src="/settings.js"></script>
   <script defer src="/history.js"></script>
   <script defer src="/gallery.js"></script>
+  <script defer src="/collection.js"></script>
   <script defer src="/proxies.js"></script>
   <script defer src="/money.js"></script>
   <script defer src="/proxymania.js"></script>
@@ -182,15 +183,45 @@
 </template>
 <dialog id="galleryDialog" aria-labelledby="galleryTitle">
   <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
-  <div class="galleryHeading"><h2 id="galleryTitle">Галерея</h2><span id="totalLocal"></span><button class="plain" id="refreshMedia"><svg><use href="#retryIcon"/></svg>Обновить</button></div>
+  <div class="galleryHeading"><h2 id="galleryTitle">Галерея</h2><span id="totalLocal"></span><button class="plain" id="refreshMedia" title="Обновить" aria-label="Обновить"><svg><use href="#retryIcon"/></svg><span>Обновить</span></button></div>
+  <div id="galleryScan" role="status" hidden><progress aria-label="Проверка файлов"></progress><span></span></div>
   <div class="galleryTools">
-    <div class="pathEntry"><svg><use href="#find"/></svg><input type="search" id="galleryQuery" aria-label="Поиск по галерее" placeholder="Имя файла, автор или тег" autocomplete="off"></div>
+    <div class="pathEntry"><svg><use href="#find"/></svg><input type="search" id="galleryQuery" aria-label="Поиск по галерее" placeholder="Имя файла, автор или тег" autocomplete="off" maxlength="256"></div>
     <button class="plain" id="starsOnly" aria-pressed="false"><svg><use href="#star"/></svg>Избранное</button>
     <label class="choice"><select id="galleryType" aria-label="Тип медиа"><option value="">Все форматы</option><option value="photo">Фото</option><option value="video">Видео</option><option value="gif">GIF</option><option value="audio">MP3</option></select><svg><use href="#chevron"/></svg></label>
   </div>
   <p id="galleryProblem" class="problem" hidden></p>
   <div id="mediaGrid" aria-live="polite"></div>
   <button class="soft" id="galleryMore" hidden>Показать ещё</button>
+  <div class="collectionTools">
+    <button class="plain" id="exportCollection" disabled><svg><use href="#down"/></svg>Экспорт коллекции</button>
+    <button class="plain" id="importCollection"><svg><use href="#up"/></svg>Импорт коллекции</button>
+  </div>
+</dialog>
+<dialog id="collectionDialog" aria-labelledby="collectionTitle" aria-describedby="collectionHint">
+  <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+  <h2 id="collectionTitle"></h2>
+  <div id="collectionHint">
+    <p id="exportHint">В JSON войдут все проверенные файлы галереи, включая скрытые фильтрами. Скопируйте сами медиафайлы отдельно.</p>
+    <p id="importHint">Скопируйте медиафайлы в папку загрузок XDrop, затем выберите JSON. Проверьте совпадения перед импортом.</p>
+  </div>
+  <p id="collectionPrivacy">JSON содержит контрольные суммы, теги и избранное без шифрования. Имена файлов и пути скрыты. Храните файл в надёжном месте.</p>
+  <input id="collectionInput" type="file" accept=".json,application/json" aria-label="Файл коллекции" hidden>
+  <p id="collectionStatus" role="status"></p>
+  <progress id="collectionMeter" aria-label="Перенос коллекции" hidden></progress>
+  <dl id="collectionStats" hidden>
+    <div><dt>Совпадения</dt><dd id="colMatched"></dd></div>
+    <div><dt>Не найдены</dt><dd id="colMissing"></dd></div>
+    <div><dt>Неоднозначные совпадения</dt><dd id="colAmbiguous"></dd></div>
+    <div><dt>Изменения отметок</dt><dd id="colChanges"></dd></div>
+    <div><dt>Превышен лимит тегов</dt><dd id="colConflicts"></dd></div>
+  </dl>
+  <p id="collectionMerge" hidden>Теги и избранное объединяются. При превышении лимита в 12 тегов местные отметки сохраняются без изменений.</p>
+  <p id="collectionError" role="alert" hidden></p>
+  <div class="end">
+    <button class="plain" id="collectionCancel">Отмена</button>
+    <button class="primary" id="collectionConfirm"></button>
+  </div>
 </dialog>
 <dialog id="tagDialog" aria-labelledby="tagTitle">
   <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
@@ -273,6 +304,7 @@
   <p>Импорт TXT добавляет ссылки из файла UTF-8. Выберите типы медиа. Пауза срабатывает между файлами. Если сохранение очереди включено, незавершённый список останется на диске до продолжения или удаления.</p>
   <h3>Галерея</h3>
   <p>Звезда добавляет файл в избранное. Нажмите на ярлык, чтобы изменить теги, или на сам тег, чтобы найти совпадения. Галерея работает и без истории.</p>
+  <p>Для переноса коллекции экспортируйте JSON в галерее. Скопируйте медиафайлы отдельно и импортируйте JSON в новой папке.</p>
   <h3>Где найти файлы</h3>
   <button class="folderBtn plain"><svg><use href="#folder"/></svg><b id="folderPath"></b></button>
   <p>Чтобы сменить место сохранения, нажмите «Изменить» рядом с путём. В каждой папке XDrop проверяет ранее сохранённые файлы и пропускает совпадения. Пока скачивание идёт, папку менять нельзя.</p>

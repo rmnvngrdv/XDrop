@@ -7,7 +7,9 @@ configure().then(() => {
 setInterval(async () => {
   if (quitting || stopped) return;
   try {
-    const state = await api('ping');
+    const view = galleryView;
+    const state = await api('ping',view ? {galleryView:view} : {});
+    syncGallery(view,state.gallery);
     routeBadge(state.route);
     if (state.folder !== config.folder) displayFolder(state.folder);
     if (!themeButton.disabled) { config.theme = state.theme; setTheme(state.theme); }

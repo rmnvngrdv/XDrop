@@ -19,6 +19,7 @@ import routing
 import proxymania
 import proxy_formats
 import gallery
+import collection
 import checkpoint
 import media
 import storage
@@ -59,6 +60,7 @@ class Server(ThreadingHTTPServer):
         super().__init__((HOST, port), Handler)
         self.folder = folder
         self.gallery = gallery.Gallery()
+        self.collections = collection.Exchange(self.gallery)
         self.pool = routing.Pool()
         self.provider = proxymania.Panel(self.pool)
         saved = storage.read_preferences()
@@ -77,6 +79,13 @@ class Server(ThreadingHTTPServer):
         self.batch_key = None
         self.last = time.monotonic()
         self.stopping = False
+
+    def server_close(self):
+        if hasattr(self, 'collections'):
+            self.collections.shutdown()
+        if hasattr(self, 'gallery'):
+            self.gallery.shutdown()
+        super().server_close()
 
     def expire_history(self):
         self.next_prune = time.monotonic() + 3600
@@ -215,8 +224,12 @@ class Server(ThreadingHTTPServer):
             elif route == 'set_folder':
                 if self.active():
                     raise media.Problem("Дождитесь завершения загрузки перед сменой папки.")
+                if self.collections.writing():
+                    raise media.Problem(collection.BUSY)
                 dest = storage.choose(data.get("path"))
                 storage.remember(folder=str(dest))
+                self.collections.discard()
+                self.gallery.reset()
                 self.folder = dest
                 self.destination_id = storage.destination_id(dest)
                 self.require_folder = True
@@ -235,7 +248,11 @@ class Server(ThreadingHTTPServer):
     def action(self, route, data):
         self.last = time.monotonic()
         if route == "ping":
-            return dict(ok=True, route=self.route_summary(), folder=str(self.folder), theme=self.theme, **self.preferences_data)
+            state = dict(ok=True, route=self.route_summary(), folder=str(self.folder),
+                         theme=self.theme, **self.preferences_data)
+            if 'galleryView' in data:
+                state['gallery'] = self.gallery.sync(self.folder, data['galleryView'])
+            return state
         if route == "browse":
             try:
                 return storage.browse(data.get("path"))
@@ -294,19 +311,40 @@ class Server(ThreadingHTTPServer):
                 raise media.Problem(str(exc)) from exc
             except (sqlite3.Error, OSError) as exc:
                 raise media.Problem("Не удалось открыть историю. Проверьте права доступа.") from exc
+        if route == "collection":
+            try:
+                if data.get('op') in ('begin', 'confirm'):
+                    with self.lock:
+                        if self.stopping:
+                            raise media.Problem(collection.EXPIRED)
+                        return self.collections.command(self.folder, data)
+                return self.collections.command(self.folder, data)
+            except ValueError:
+                raise media.Problem(collection.INVALID) from None
+            except (OSError, sqlite3.Error):
+                raise media.Problem(collection.STALE) from None
         if route == "annotate":
             try:
-                with self.gallery.lock:
-                    record = self.gallery.entry(self.folder, data.get('id'))
-                    return gallery.update(record, data)
+                if self.collections.writing():
+                    raise media.Problem(collection.BUSY)
+                return self.gallery.annotate(self.folder, data)
             except ValueError as exc:
                 raise media.Problem("Проверьте теги или обновите галерею.") from exc
             except (OSError, sqlite3.Error):
                 raise media.Problem("Не удалось сохранить изменения.")
         if route == "gallery":
             try:
-                with self.gallery.lock:
-                    return dict(items=self.gallery.scan(self.folder))
+                if data.get('op') == 'start':
+                    with self.lock:
+                        if self.stopping:
+                            raise ValueError()
+                        if ((self.destination_id or self.require_folder) and
+                                storage.destination_id(self.folder) != self.destination_id):
+                            raise media.Problem(storage.MISSING_FOLDER)
+                        return self.gallery.command(self.folder, data)
+                return self.gallery.command(self.folder, data)
+            except ValueError:
+                raise media.Problem("Обновите галерею и попробуйте ещё раз.") from None
             except (sqlite3.Error, OSError):
                 raise media.Problem("Не удалось открыть галерею. Проверьте папку загрузок.")
         if route == "folder":
@@ -467,10 +505,13 @@ def main():
         try:
             while not server.stopping:
                 server.handle_request()
+                server.collections.expire()
+                server.gallery.expire()
                 if time.monotonic() >= server.next_prune:
                     server.expire_history()
                 with server.lock:
-                    if not args.no_browser and time.monotonic()-server.last > 300 and not server.active() and not server.provider.lock.locked():
+                    if (not args.no_browser and time.monotonic()-server.last > 300 and not server.active()
+                            and not server.provider.lock.locked() and not server.collections.writing()):
                         break
         except KeyboardInterrupt:
             pass

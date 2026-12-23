@@ -120,14 +120,18 @@ def variant_key(post, item, option, convert):
 
 
 def fingerprint(path, check):
-    h = hashlib.sha256()
     with path.open('rb') as src:
-        while True:
-            check()
-            chunk = src.read(1024*1024)
-            if not chunk:
-                return h.hexdigest()
-            h.update(chunk)
+        return digest_file(src, check)
+
+
+def digest_file(src, check):
+    h = hashlib.sha256()
+    while True:
+        check()
+        chunk = src.read(1024*1024)
+        if not chunk:
+            return h.hexdigest()
+        h.update(chunk)
 
 
 @contextmanager

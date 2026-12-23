@@ -19,14 +19,17 @@ XDrop is a local Linux desktop tool for public post links. Its defaults should s
 | 2.2.3 | Choose a display currency independently of language and switch between saved exchange rates offline |
 | 2.2.4 | Show a local example link, build from a reviewed file list and verify the contents of both packages |
 
+## Under test in 2.3.0-rc.1
+
+- Open large galleries progressively, show verification progress and load another 24 cards on demand.
+- Transfer an offline collection to a fresh profile with a separately copied media folder and a reviewed JSON import.
+
 ## Candidate follow-ups
 
 These are proposals without a fixed schedule.
 
 - Consider a provider exchange rate only if its source, units and effective date are verifiable through a documented API.
 - Test upgrades across Linux Mint editions and maintain an explicit compatibility matrix.
-- Measure very large libraries on slow disks. Consider incremental scanning if startup measurements justify it.
-- Explore an opt-in export of tags and favorites for migrating to a different computer.
-- Consider translations contributed by native speakers. Keep localizable text out of downloaded content.
+- Verify large-library performance on physical slow or removable drives and track the cost of the initial directory scan.
 
 Prioritize data safety and reproducible bug fixes over new features. Review changes to external requests and retained data before accepting them.

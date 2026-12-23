@@ -7,6 +7,7 @@ import re
 import time
 
 import gallery
+import collection
 import media
 from version import VERSION
 
@@ -16,7 +17,8 @@ ASSETS = {"index.html": "text/html; charset=utf-8", "style.css": "text/css",
           "folder.svg": "image/svg+xml", "Manrope.ttf": "font/ttf"}
 
 
-for script in ("pager", "queue", "transfers", "settings", "history", "gallery", "proxies", "money", "proxymania", "start"):
+for script in ("pager", "queue", "transfers", "settings", "history", "gallery", "collection",
+               "proxies", "money", "proxymania", "start"):
     ASSETS[script + ".js"] = "text/javascript"
 
 
@@ -153,6 +155,8 @@ class Handler(BaseHTTPRequestHandler):
         # stopping. Send the acknowledgement first, excluding new transfers
         # with the same lock used by save.
         with self.server.lock:
+            if self.server.collections.writing():
+                raise media.Problem(collection.BUSY)
             if not self.server.provider.lock.acquire(False):
                 raise media.Problem("Дождитесь завершения запроса к ProxyMania.")
             try:
@@ -178,6 +182,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply({}, 403)
             length = int(self.headers.get("Content-Length", "-1"))
             limit = 3 * 1024 * 1024 if self.path in ("/api/batch", "/api/proxies") else 16384
+            if self.path == "/api/collection":
+                limit = 2 * 1024 * 1024  # One chunk of up to 256 annotation records
             if self.path == "/api/proxymania":
                 limit = 64 * 1024  # Up to 1,000 selected provider references
             if not (0 < length <= limit):
