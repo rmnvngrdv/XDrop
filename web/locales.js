@@ -1,6 +1,18 @@
 'use strict';
 // Russian UI text maps to English and Simplified Chinese.
 const strings = {
+  "Предыдущий файл": ["Previous file", "上一个文件"],
+  "Следующий файл": ["Next file", "下一个文件"],
+  "Больше не в избранном": ["Removed from favorites", "已取消收藏"],
+  "Попробовать снова": ["Try again", "重试"],
+  "Сбросить вид": ["Reset view", "重置视图"],
+  "Действия с коллекцией": ["Collection actions", "媒体库操作"],
+  "Сбросить фильтры": ["Clear filters", "清除筛选条件"],
+  "Найдено среди проверенных файлов": ["Matches among verified files", "已检查的文件中符合条件的数量"],
+  "В избранном пока пусто. Нажмите на звезду на карточке файла.": ["No favorites yet. Select the star on a file to add it.", "暂无收藏。点击文件卡片上的星标即可收藏。"],
+  "Страница ещё не проверена. Повторите переход позже.": ["This page is still being checked. Try again shortly.", "此页仍在检查中，请稍后重试。"],
+  "Страница готова. Нажмите Enter для перехода.": ["Page ready. Press Enter to go.", "页面已就绪。按 Enter 键跳转。"],
+  "Введите целый номер страницы от 1 до": ["Enter a whole page number from 1 to", "请输入整数页码，范围为 1 至"],
   "Импортировать коллекцию": ["Import collection", "导入媒体库"],
   "Файл коллекции": ["Collection file", "媒体库文件"],
   "Перенос коллекции": ["Transfer collection", "迁移媒体库"],

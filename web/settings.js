@@ -18,6 +18,7 @@ themeButton.onclick = async () => {
 function displayFolder(path) {
   const changed = config.folder && config.folder !== path;
   config.folder = path;
+  if (changed) forgetGallery();
   $('#destinationPath').textContent = $('#folderPath').textContent = path;
   $('#destination').hidden = false;
   $('nav .folderBtn').title = path;

@@ -18,7 +18,7 @@ ASSETS = {"index.html": "text/html; charset=utf-8", "style.css": "text/css",
 
 
 for script in ("pager", "queue", "transfers", "settings", "history", "gallery", "collection",
-               "proxies", "money", "proxymania", "start"):
+               "viewer", "proxies", "money", "proxymania", "start"):
     ASSETS[script + ".js"] = "text/javascript"
 
 

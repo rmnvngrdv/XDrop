@@ -71,6 +71,7 @@
 644 web/start.js
 644 web/style.css
 644 web/transfers.js
+644 web/viewer.js
 755 build.sh
 755 packaging/check.sh
 755 packaging/xdrop-local

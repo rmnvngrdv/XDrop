@@ -390,19 +390,19 @@ body:has(#recovery:not([hidden])) h1{font-size:36px}
 #settingsDialog .choice{flex-basis:175px}
 @media(max-width:460px){#settingsDialog .choice{flex-basis:146px}#settingsDialog select{font-size:12px}}
 
-#galleryDialog{width:min(1070px,95vw);padding:26px;overflow:auto}
+#galleryDialog{width:min(1120px,96vw);height:min(880px,94svh);padding:24px 26px 18px;overflow:auto}
 #galleryDialog[open]{display:flex;flex-direction:column}
 #galleryDialog>:not(#mediaGrid){flex-shrink:0}
 .galleryHeading,.galleryTools,.tileMeta{display:flex;align-items:center;gap:13px}
-.galleryHeading{padding-right:44px;flex-wrap:wrap}
+.galleryHeading{padding-right:44px;flex-wrap:nowrap;position:relative}
 #totalLocal{font-size:13px;color:var(--sub);font-weight:700}
-#refreshMedia{height:34px;color:var(--green);margin-left:auto;font-size:13px}
+#refreshMedia{height:34px;color:var(--green);margin-left:0;font-size:13px}
 #refreshMedia svg{width:17px}
 .galleryTools{margin:18px 0;flex-wrap:wrap;gap:10px}
 .galleryTools .pathEntry{flex:1;min-width:150px;padding:2px 12px;gap:9px}
 .galleryTools .pathEntry svg{color:var(--sub);width:17px}
 .galleryTools .choice{flex:0 0 165px}
-#mediaGrid{display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;max-height:60vh;min-height:min(160px,32svh);overflow:auto;scrollbar-width:thin;align-content:start}
+#mediaGrid{display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;flex:1;min-height:84px;overflow:auto;overflow-anchor:none;scrollbar-gutter:stable;scrollbar-width:thin;align-content:start}
 #mediaGrid>p{grid-column:1/-1;text-align:center;padding:50px 0}
 .tile{position:relative;background:var(--bg);border-radius:15px;overflow:hidden;border:1px solid var(--line)}
 .cover{display:grid;place-items:center;width:100%;aspect-ratio:16/9;position:relative;border-radius:0;background:#193d35;color:var(--mint);overflow:hidden}
@@ -416,7 +416,6 @@ body:has(#recovery:not([hidden])) h1{font-size:36px}
 .tileMeta small{font-size:12px;color:var(--sub);margin-top:3px}
 .tileMeta .icon{position:static;width:33px;height:33px;color:var(--green)}
 .tileMeta .icon svg{width:18px}
-#galleryMore{display:flex;width:auto;margin:12px auto 0;padding:0 15px}
 #galleryProblem{color:var(--warn)}
 #collectionDialog{max-height:92svh;overflow:auto}
 #collectionTitle{padding-right:34px;line-height:1.25}
@@ -431,8 +430,8 @@ body:has(#recovery:not([hidden])) h1{font-size:36px}
 @media(max-width:520px){#collectionDialog{padding:20px 16px}#collectionTitle{font-size:20px}#collectionDialog .end{margin-top:16px}}
 #galleryScan{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-top:10px}
 #galleryScan progress{margin:0;flex:1;min-width:60px}
-.collectionTools{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
-.collectionTools button{color:var(--green);font-size:14px;min-height:36px;height:auto;white-space:normal;padding:5px 12px}
+.collectionTools{display:flex;gap:4px;justify-content:center;margin-left:auto}
+.collectionTools button{color:var(--green);font-size:13px;min-height:36px;height:auto;white-space:normal;padding:5px 8px}
 .collectionTools svg{width:17px;height:17px;flex:none}
 @media(max-width:520px){.collectionTools{gap:4px}.collectionTools button{font-size:13px;flex:1;padding:4px;line-height:1.35}}
 #player audio{margin:70px 20px 30px;max-width:78vw}
@@ -675,11 +674,11 @@ body:has(dialog[open]){overscroll-behavior:contain}
 .pgRange{color:var(--ink);font-weight:770;white-space:nowrap}
 .pgControls,.pgNumbers{gap:4px}
 :is(#px,#pm,#queue) .pager label,.pgJump{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:12px}
-:is(#px,#pm,#queue) .pager :is(.pgSize,.pgInput){font:inherit;font-size:13px;letter-spacing:normal;color:var(--ink);background:var(--panel,white);border:1px solid var(--line);border-radius:9px;height:33px;width:62px;padding:0 6px;min-width:0;appearance:auto}
+:is(#px,#pm,#queue,#galleryDialog) .pager :is(.pgSize,.pgInput){font:inherit;font-size:13px;letter-spacing:normal;color:var(--ink);background:var(--panel,white);border:1px solid var(--line);border-radius:9px;height:33px;width:62px;padding:0 6px;min-width:0;appearance:auto}
 :is(#px,#pm,#queue) .pager .pgInput{width:53px;text-align:center;padding:0 2px}
-:is(#px,#pm,#queue) .pgControls button{border-radius:9px;padding:0 6px;min-width:33px;height:33px;color:var(--ink);font-weight:730;font-size:13px}
+:is(#px,#pm,#queue,#galleryDialog) .pgControls button{border-radius:9px;padding:0 6px;min-width:33px;height:33px;color:var(--ink);font-weight:730;font-size:13px}
 :is(#px,#pm,#queue) .pgControls>button{color:var(--green);font:500 24px/1 system-ui;padding-bottom:4px}
-:is(#px,#pm,#queue) .pgControls button[aria-current]{background:var(--mint);color:#103b2c}
+:is(#px,#pm,#queue,#galleryDialog) .pgControls button[aria-current]{background:var(--mint);color:#103b2c}
 .pgControls>button:disabled{opacity:.35}
 .pgDots{min-width:17px;text-align:center}
 #pxAbout{margin-top:5px}
@@ -729,3 +728,132 @@ footer{flex-wrap:wrap}
   #px .pxActions #pxExport>span{display:none}
   #px .pxHead input{flex-shrink:0}
 }
+
+/* The grid owns scrolling. Changing pages never moves the controls. */
+#galleryDialog>.dismiss{z-index:4;top:21px;right:17px}
+#galleryMenu{display:none;margin-left:auto;letter-spacing:2px;color:var(--green)}
+.galleryHeading,#totalLocal,#galleryScan{font-variant-numeric:tabular-nums}
+#galleryDialog #totalLocal{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#galleryFeedback:has(> :not([hidden])){display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-height:25svh;overflow:auto}
+#galleryFeedback p{flex:1 1 190px;margin:0}
+#galleryFeedback button,#mediaGrid>p button{font-size:13px;color:var(--green);height:auto;padding:6px}
+#galleryScan progress{width:auto;min-width:36px;max-width:35%}
+#mediaGrid[aria-busy=true]{cursor:progress}
+#mediaGrid:focus-visible{outline-offset:0}
+#galleryPager{border-top:1px solid var(--line);margin-top:14px;padding:14px 0 0;gap:8px;font-size:13px;position:relative}
+#galleryPager .pgMeta{gap:16px}
+#galleryPager .pgSizeLabel{gap:8px;white-space:nowrap;flex:none}
+#galleryDialog #galleryPager :is(.pgInput,.pgSize){height:39px;border-radius:10px}
+#galleryDialog #galleryPager .pgInput{width:66px;text-align:center;padding:0 3px}
+#galleryPager .pgInput[aria-invalid=true]{border-color:var(--warn);outline-color:var(--warn)}
+#galleryDialog #galleryPager .pgSize{width:56px}
+#galleryPager .pgControls button{height:39px;min-width:36px;border-radius:10px}
+#galleryPager :is(#galleryPrev,#galleryNext){background:var(--well);color:var(--green);font:500 26px/1 system-ui;padding:0 0 4px}
+#galleryPager .pgGo{height:39px;padding:0 14px;font-size:13px;background:var(--well);color:var(--green)}
+#galleryPager .pgGo:hover,#galleryPager :is(#galleryPrev,#galleryNext):enabled:hover{background:var(--mint);color:#103b2c}
+#galleryPager .pgCount,#galleryPager .pgJumpLabel{display:none}
+#galleryPager .pgHint{position:absolute;bottom:calc(100% + 6px);right:0;max-width:min(330px,100%);background:var(--panel,white);border-radius:11px;padding:10px 14px;box-shadow:0 3px 14px #06141b25;border:1px solid var(--line);color:var(--green)}
+#galleryPager:has([aria-invalid]) .pgHint{color:var(--warn)}
+#galleryPager .pgRange{font-size:13px}
+#galleryDialog #galleryQuery{min-width:0}
+#galleryDialog .pathEntry{min-width:0}
+#exportTotal{display:block;color:var(--green);margin:10px 0}
+#exportTotal:empty{display:none}
+@media(max-width:1030px){
+  #galleryPager .pgNumbers{gap:1px}
+  #galleryPager .pgMeta{gap:9px}
+  #galleryPager .pgSizeLabel{font-size:0;gap:0}
+  #galleryPager .pgControls button{min-width:31px;padding:0 5px}
+  #galleryPager .pgDots{min-width:12px}
+  #galleryDialog .galleryHeading{gap:7px}
+  #galleryDialog .collectionTools button{padding:5px}
+}
+@media(max-width:940px),(max-height:510px){
+  #galleryMenu{display:flex;height:35px;padding:0 6px}
+  #galleryMenu[aria-expanded=false]+#galleryActions{display:none}
+  #galleryActions{position:absolute;right:40px;top:calc(100% + 3px);z-index:3;flex-direction:column;background:var(--panel,white);border:1px solid var(--line);padding:7px;box-shadow:0 6px 26px #102e2430;border-radius:15px;max-width:85%}
+  #galleryActions button{justify-content:flex-start;text-align:left;padding:7px 12px}
+  #galleryPager{display:grid;grid-template-columns:1fr auto auto auto;gap:8px 12px}
+  #galleryPager .pgMeta{flex-wrap:nowrap}
+  #galleryPager .pgControls{display:contents}
+  #galleryPager .pgNumbers{display:none}
+  #galleryPrev{grid-column:2}
+  #galleryNext{grid-column:4}
+  #galleryPager .pgJump{grid-area:1/3;justify-content:center}
+  #galleryPager .pgCount{display:inline}
+  #galleryPager .pgHint{right:42px}
+}
+@media(max-width:700px){
+  #galleryDialog{padding:13px 14px;max-width:98vw}
+  #galleryDialog>.dismiss{top:11px;right:9px;width:32px}
+  #galleryDialog .galleryHeading{padding-right:32px}
+  #galleryPager{margin-top:10px;padding-top:10px;gap:7px}
+  #galleryPager .pgRange{font-size:12px}
+  #galleryDialog #galleryPager .pgSize{width:51px;height:34px}
+  #galleryPager .pgGo{padding:0 9px}
+  #galleryDialog .galleryTools select{height:42px}
+  #galleryDialog .galleryTools label svg{top:12px}
+  #galleryPager .pgHint{right:0}
+}
+@media(max-width:620px){
+  #galleryPager{grid-template-columns:auto 1fr auto}
+  #galleryPager .pgMeta{grid-column:1/-1;justify-content:space-between}
+  #galleryPager .pgJump{grid-area:2/2;gap:6px}
+  #galleryDialog #galleryPager .pgInput{width:58px}
+  #galleryPager .pgSizeLabel{font-size:12px;gap:6px}
+  #galleryPrev{grid-column:1}
+  #galleryNext{grid-column:3}
+  #galleryDialog #refreshMedia span{display:none}
+  #galleryDialog #refreshMedia{width:32px;padding:0;flex:none}
+  #galleryDialog .galleryHeading h2{font-size:19px}
+  #galleryDialog .galleryHeading{gap:4px}
+  #galleryDialog #totalLocal{font-size:11px;padding:4px 6px}
+  #galleryScan{font-size:12px;gap:5px;margin-top:3px}
+  #galleryScan progress{max-width:22%}
+}
+@media(max-width:380px){
+  #galleryMenu{font-size:13px;padding:0 3px}
+  #galleryPager .pgSizeLabel{font-size:0;gap:0}
+  #galleryDialog #galleryPager .pgInput{width:48px}
+  #galleryDialog #totalLocal[data-short]{font-size:0}
+  #galleryDialog #totalLocal[data-short]:after{content:attr(data-short);font-size:12px}
+  #galleryPager .pgJump{font-size:11px;gap:4px}
+  #galleryPager .pgGo{font-size:12px;padding:0 6px}
+  #galleryPager{gap:6px 4px}
+  #galleryDialog .galleryTools .choice{flex-basis:0;min-width:0}
+  #galleryDialog #starsOnly{padding:0 7px;font-size:12px;gap:5px}
+}
+@media(max-height:510px){
+  #galleryDialog{height:98svh;max-height:98svh;padding:6px 12px;border-radius:13px}
+  #galleryDialog>.dismiss{top:5px;right:7px;width:32px;height:32px}
+  #galleryDialog .galleryHeading{padding-right:35px;gap:5px}
+  #galleryDialog .galleryHeading h2{font-size:17px}
+  #galleryDialog #refreshMedia span{display:none}
+  #galleryDialog #refreshMedia,#galleryMenu{height:31px;width:30px}
+  #galleryDialog .galleryTools{gap:6px;margin:5px 0}
+  #galleryDialog .galleryTools :is(.pathEntry,input,select,button){height:34px;font-size:12px}
+  #galleryDialog .galleryTools .choice svg{top:8px}
+  #galleryDialog .galleryTools .choice{flex-basis:117px}
+  #galleryDialog .galleryTools #starsOnly{padding:0 5px}
+  #galleryPager{margin-top:5px;padding-top:5px;gap:3px 6px}
+  #galleryDialog #galleryPager :is(.pgGo,.pgInput,.pgSize),#galleryPager .pgControls button{height:32px}
+  #galleryScan{margin:0;font-size:12px}
+  #galleryFeedback:has(> :not([hidden])){max-height:44px}
+}
+@media(min-width:480px) and (max-height:510px){
+  #galleryDialog .galleryTools .pathEntry{flex:1;min-width:0}
+}
+#preview.local{width:min(94vw,1080px);max-width:96vw;max-height:96svh;overflow:auto;border-radius:16px}
+#preview.local #player{height:min(75svh,calc(96svh - 76px),680px);display:grid;place-items:center}
+#preview.local #player :is(img,video){max-height:100%;max-width:100%;width:100%;height:100%;object-fit:contain;min-width:0;min-height:0}
+#preview.local #player audio{margin:0;max-width:88%}
+#localTools{display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap}
+#viewerInfo{display:grid;flex:1;min-width:0;color:white;font-size:14px}
+#viewerName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewerPosition{color:#bcdbd1;font-variant-numeric:tabular-nums;font-size:12px}
+#localTools button{min-width:39px;padding:0 9px}
+#localTools button:enabled:hover{background:#264b42}
+#viewerPrev svg{transform:rotate(180deg)}
+#viewerStar[aria-pressed=true] svg{fill:#ffcb54;stroke:#ffcb54}
+#viewerProblem{color:#ffac99;flex-basis:100%;margin:0}
+@media(max-width:520px){#localTools{gap:5px;padding:9px}#viewerInfo{font-size:12px}#localTools button{min-width:33px;padding:0 5px}}

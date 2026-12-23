@@ -49,6 +49,7 @@
     current = {mode,view:galleryView,revision:galleryRevision,session:''};
     $('#collectionTitle').textContent = exporting ? t('Экспорт коллекции') : t('Импорт коллекции');
     $('#exportHint').hidden = !exporting;
+    $('#exportTotal').textContent = exporting ? fileCount(currentPage.available) : '';
     $('#importHint').hidden = exporting;
     $('#collectionPrivacy').hidden = !exporting;
     $('#collectionMerge').hidden = $('#collectionStats').hidden = meter.hidden = true;
@@ -167,8 +168,8 @@
     }
     await results(state,await send('preview',{session}));
   }
-  $('#exportCollection').onclick = () => open('export');
-  $('#importCollection').onclick = () => open('import');
+  $('#exportCollection').onclick = () => { closeGalleryMenu(); open('export'); };
+  $('#importCollection').onclick = () => { closeGalleryMenu(); open('import'); };
   choose.onchange = () => {
     const state = current, file = choose.files[0];
     choose.value = '';

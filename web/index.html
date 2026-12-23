@@ -15,6 +15,7 @@
   <script defer src="/settings.js"></script>
   <script defer src="/history.js"></script>
   <script defer src="/gallery.js"></script>
+  <script defer src="/viewer.js"></script>
   <script defer src="/collection.js"></script>
   <script defer src="/proxies.js"></script>
   <script defer src="/money.js"></script>
@@ -183,25 +184,35 @@
 </template>
 <dialog id="galleryDialog" aria-labelledby="galleryTitle">
   <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
-  <div class="galleryHeading"><h2 id="galleryTitle">Галерея</h2><span id="totalLocal"></span><button class="plain" id="refreshMedia" title="Обновить" aria-label="Обновить"><svg><use href="#retryIcon"/></svg><span>Обновить</span></button></div>
+  <div class="galleryHeading">
+    <h2 id="galleryTitle">Галерея</h2><span id="totalLocal"></span>
+    <button class="plain" id="galleryMenu" aria-expanded="false" aria-controls="galleryActions" title="Действия с коллекцией" aria-label="Действия с коллекцией">•••</button>
+    <div class="collectionTools" id="galleryActions">
+      <button class="plain" id="galleryReset"><svg><use href="#close"/></svg>Сбросить вид</button>
+      <button class="plain" id="exportCollection" disabled><svg><use href="#down"/></svg>Экспорт коллекции</button>
+      <button class="plain" id="importCollection" disabled><svg><use href="#up"/></svg>Импорт коллекции</button>
+    </div>
+    <button class="plain" id="refreshMedia" title="Обновить" aria-label="Обновить"><svg><use href="#retryIcon"/></svg><span>Обновить</span></button>
+  </div>
   <div id="galleryScan" role="status" hidden><progress aria-label="Проверка файлов"></progress><span></span></div>
   <div class="galleryTools">
     <div class="pathEntry"><svg><use href="#find"/></svg><input type="search" id="galleryQuery" aria-label="Поиск по галерее" placeholder="Имя файла, автор или тег" autocomplete="off" maxlength="256"></div>
     <button class="plain" id="starsOnly" aria-pressed="false"><svg><use href="#star"/></svg>Избранное</button>
     <label class="choice"><select id="galleryType" aria-label="Тип медиа"><option value="">Все форматы</option><option value="photo">Фото</option><option value="video">Видео</option><option value="gif">GIF</option><option value="audio">MP3</option></select><svg><use href="#chevron"/></svg></label>
   </div>
-  <p id="galleryProblem" class="problem" hidden></p>
-  <div id="mediaGrid" aria-live="polite"></div>
-  <button class="soft" id="galleryMore" hidden>Показать ещё</button>
-  <div class="collectionTools">
-    <button class="plain" id="exportCollection" disabled><svg><use href="#down"/></svg>Экспорт коллекции</button>
-    <button class="plain" id="importCollection"><svg><use href="#up"/></svg>Импорт коллекции</button>
+  <div id="galleryFeedback">
+    <p id="galleryProblem" class="problem" role="alert" hidden></p>
+    <button class="plain" id="galleryRetry" hidden>Попробовать снова</button>
+    <button class="plain" id="galleryFolder" hidden>Изменить папку сохранения</button>
   </div>
+  <div id="mediaGrid" role="region" aria-labelledby="galleryTitle" tabindex="-1"></div>
+  <div class="pager" id="galleryPager" hidden></div>
 </dialog>
 <dialog id="collectionDialog" aria-labelledby="collectionTitle" aria-describedby="collectionHint">
   <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
   <h2 id="collectionTitle"></h2>
   <div id="collectionHint">
+    <b id="exportTotal"></b>
     <p id="exportHint">В JSON войдут все проверенные файлы галереи, включая скрытые фильтрами. Скопируйте сами медиафайлы отдельно.</p>
     <p id="importHint">Скопируйте медиафайлы в папку загрузок XDrop, затем выберите JSON. Проверьте совпадения перед импортом.</p>
   </div>
@@ -539,9 +550,16 @@
     </div>
   </div>
 </dialog>
-<dialog id="preview">
+<dialog id="preview" aria-label="Предпросмотр">
   <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
   <div id="player"></div>
+  <div id="localTools" hidden>
+    <button class="plain" id="viewerPrev" title="Предыдущий файл" aria-label="Предыдущий файл"><svg><use href="#arrow"/></svg></button>
+    <div id="viewerInfo" role="status"><b id="viewerName"></b><span id="viewerPosition"></span></div>
+    <button class="plain" id="viewerStar" title="Избранное" aria-label="Избранное" aria-pressed="false"><svg><use href="#star"/></svg></button>
+    <button class="plain" id="viewerNext" title="Следующий файл" aria-label="Следующий файл"><svg><use href="#arrow"/></svg></button>
+    <p id="viewerProblem" role="alert" hidden></p>
+  </div>
 </dialog>
 <dialog id="quitDialog">
   <h2>Выключить XDrop?</h2>

@@ -75,6 +75,7 @@ function preview(card, item) {
   } else media.alt = t('Предпросмотр фото');
   const q = Number(card.select.value) || 0;
   media.onerror = () => {
+    if (media.parentNode!==player) return;
     const p = document.createElement('p');
     p.textContent = t('Предпросмотр недоступен. Попробуйте скачать файл.');
     player.replaceChildren(p);
@@ -83,7 +84,12 @@ function preview(card, item) {
   media.src = '/view/' + post.key + '/' + card.i + '/' + q;
   $('#preview').showModal();
 }
-$('#preview').onclose = () => {
+function clearPlayer() {
+  const image = $('#player img');
+  if (image) {
+    image.onerror = null;
+    image.removeAttribute('src');
+  }
   const media = $('#player video, #player audio');
   if (media) {
     media.onerror = null;
@@ -92,7 +98,8 @@ $('#preview').onclose = () => {
     media.load();
   }
   $('#player').replaceChildren();
-};
+}
+$('#preview').onclose = () => { if (!$('#preview').open) clearPlayer(); };
 function setSave(c, name, icon) {
   c.save.querySelector('span').textContent = name;
   iconRef(c.save).setAttribute('href','#' + icon);
