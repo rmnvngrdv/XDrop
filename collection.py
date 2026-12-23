@@ -272,7 +272,7 @@ class Exchange:
                 task.apply(self.lock)
                 with self.view.lock:
                     known = self.view.verified
-                    self.view.reset()
+                    self.view.reset(keep_positions=True)
                     known.update((task.files[pair], digest) for pair, digest, *_ in task.plan)
                     self.view.verified = known
                 phase = 'done'

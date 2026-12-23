@@ -26,6 +26,7 @@ def signature(st):
 
 
 PAGE_SIZE = 24
+PAGE_SIZES = (PAGE_SIZE, 48, 96)
 VIEW_TIMEOUT = 180
 KINDS = {'.mp4': 'video', '.gif': 'gif', '.mp3': 'audio'}
 NO_MARKS = dict(favorite=False, tags=[])
@@ -154,6 +155,48 @@ def verified_digest(directory, author, name, expected, check):
         os.close(fd)
 
 
+class Positions:
+    """Short-lived ordering hints. These are never accepted as file IDs."""
+    def __init__(self):
+        self.scope = secrets.token_hex(16)
+        self.seed = secrets.token_bytes(16)
+        self.recent = OrderedDict()
+
+    def marker(self, item):
+        key = self.seed + os.fsencode(item.author) + b'/' + os.fsencode(item.name)
+        return hashlib.sha256(key).hexdigest()[:32]
+
+    def remember(self, item):
+        marker = self.marker(item)
+        self.recent[marker] = item.order()
+        self.recent.move_to_end(marker)
+        if len(self.recent) > 8192:
+            self.recent.popitem(last=False)
+        return marker
+
+    def locate(self, rows, marker, fallback, done):
+        key = self.recent.get(marker)
+        if key is None:
+            # A long browsing session can evict an older saved position.
+            if not done:
+                return fallback, False, True
+            for index, row in enumerate(rows):
+                if self.marker(row) == marker:
+                    return index, True, False
+            return fallback, False, False
+        # Find the insertion point even when the file left the filter.
+        low, high = 0, len(rows)
+        while low < high:
+            mid = (low + high) // 2
+            if rows[mid].order() < key:
+                low = mid + 1
+            else:
+                high = mid
+        if low == len(rows):
+            return low, False, not done
+        return low, rows[low].order() == key, False
+
+
 class Item:
     __slots__ = ('token', 'name', 'stat', 'digest', 'author', 'kind', 'note', 'search', 'tags')
 
@@ -165,6 +208,9 @@ class Item:
 
     def path(self, root):
         return root / self.author / self.name
+
+    def order(self):
+        return -self.stat[3], self.author, self.name
 
     def set_note(self, note):
         self.note = note
@@ -182,8 +228,9 @@ class Item:
 
 class Scan:
     """One append-only, newest-first view, shared by tabs in this process."""
-    def __init__(self, root):
+    def __init__(self, root, positions):
         self.root = root
+        self.positions = positions
         self.identity = storage.destination_id(root)
         self.stop = threading.Event()
         self.finished = threading.Event()
@@ -203,8 +250,15 @@ class Scan:
 
     def page(self, data):
         offset = data.get('offset', 0)
+        limit = data.get('limit', PAGE_SIZE)
+        anchor, step = data.get('anchor', ''), data.get('step', 0)
+        progress = data.get('progress', False)
         query, kind, stars = data.get('query', ''), data.get('kind', ''), data.get('favorites', False)
-        if (type(offset) is not int or offset < 0 or not isinstance(query, str) or len(query) > 256 or
+        if (type(offset) is not int or not 0 <= offset <= 2**53-1 or
+                type(limit) is not int or limit not in PAGE_SIZES or type(progress) is not bool or
+                not isinstance(anchor, str) or (anchor and not re.fullmatch('[a-f0-9]{32}', anchor)) or
+                type(step) is not int or step not in (-1, 0, 1) or (step and not anchor) or
+                not isinstance(query, str) or len(query) > 256 or
                 kind not in ('', 'photo', 'video', 'audio', 'gif') or type(stars) is not bool):
             raise ValueError()
         query = query.strip().casefold()
@@ -224,9 +278,19 @@ class Scan:
             if len(self.filters) > 4:
                 self.filters.popitem(last=False)
             rows = result
-        items = [] if data.get('progress') is True else [row.public(self) for row in rows[offset:offset+PAGE_SIZE]]
-        return dict(items=items, total=len(rows), available=len(self.rows), revision=self.revision,
-                    checked=self.checked, expected=self.expected, done=self.finished.is_set(),
+        done = self.finished.is_set()
+        index, anchored, pending = offset, False, False
+        if anchor:
+            index, anchored, pending = self.positions.locate(rows, anchor, offset, done)
+            if step < 0 or anchored:
+                index += step
+            if not pending:
+                offset = max(0, min(index, len(rows)-1)) // limit * limit
+        items = [] if progress or pending else [
+            dict(row.public(self), marker=self.positions.remember(row)) for row in rows[offset:offset+limit]]
+        return dict(items=items, offset=offset, limit=limit, index=index, anchored=anchored,
+                    pending=pending, total=len(rows), available=len(self.rows), revision=self.revision,
+                    checked=self.checked, expected=self.expected, done=done,
                     more=offset + len(items) < len(rows))
 
     def ordered(self, directory, indexed, restored):
@@ -240,13 +304,15 @@ class Scan:
             if matches:
                 pending.append((name, sig, matches, author))
         self.check()
-        pending.sort(key=lambda row: row[1][3], reverse=True)
+        pending.sort(key=lambda row: (-row[1][3], row[3], row[0]))
         return pending
 
 
 class Gallery:
     def __init__(self):
         self.current = None
+        self.positions = Positions()
+        self.folder = None
         self.workers = set()
         self.verified = {}
         self.lock = threading.RLock()
@@ -326,11 +392,14 @@ class Gallery:
                 job.finished.set()
                 self.workers.discard(threading.current_thread())
 
-    def reset(self):
+    def reset(self, *, keep_positions=False):
         with self.lock:
             if self.current:
                 self.current.stop.set()
             self.current = None
+            if not keep_positions:
+                self.positions = Positions()
+                self.folder = None
             self.verified = {}
             with self.cache_lock:
                 self.cache.clear()
@@ -345,14 +414,16 @@ class Gallery:
 
     def _start(self, root, refresh):
         job = self.current
-        if job and job.root != root:
+        folder = root, storage.destination_id(root)
+        if self.folder != folder:
             self.reset()
+            self.folder = folder
             job = None
         if (not job or job.stop.is_set() or job.failed or
                 (job.finished.is_set() and (refresh or not job.views))):
             if job:
                 job.stop.set()
-            job = self.current = Scan(root)
+            job = self.current = Scan(root, self.positions)
             thread = threading.Thread(target=self._run, args=(job,), daemon=True)
             self.workers.add(thread)
             thread.start()
@@ -414,7 +485,7 @@ class Gallery:
                 return dict(ok=True)
             if op == 'start':
                 job, view = self._start(root, data.get('refresh') is True)
-                return dict(view=view)
+                return dict(view=view, scope=job.positions.scope)
             if op == 'sync':
                 return self.sync(root, view)
             if op == 'page':

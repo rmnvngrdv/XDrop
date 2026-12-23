@@ -121,6 +121,90 @@ class LibraryTest(Fixture):
         with self.assertRaises(ValueError):
             self.command('page', view=view)
 
+    def test_page_sizes_and_partial_tail(self):
+        self.seed(103)
+        view = self.ready()
+        for limit in (24, 48, 96):
+            page = self.command('page', view=view, limit=limit)
+            self.assertEqual(len(page['items']), limit)
+            self.assertEqual(page['limit'], limit)
+            self.assertTrue(page['more'])
+            last = self.command('page', view=view, offset=96, limit=limit)
+            self.assertEqual(len(last['items']), 7)
+            self.assertFalse(last['more'])
+            self.assertEqual(self.command('page', view=view, offset=105, limit=limit)['items'], [])
+        for limit in (None, True, 24.0, -1, 0, 25, 99, '48', [], {}):
+            self.assertRaises(ValueError, self.command, 'page', view=view, limit=limit)
+        for bad in (dict(anchor=[]), dict(anchor='a'), dict(step=True), dict(step=1), dict(step=-2),
+                    dict(offset=1.5), dict(offset=2**63), dict(progress=1)):
+            self.assertRaises(ValueError, self.command, 'page', view=view, **bad)
+
+    def test_anchor_reopen_between_sizes_and_removal(self):
+        self.seed(57)
+        view = self.ready()
+        row = self.command('page', view=view, offset=47)['items'][0]
+        marker = row['marker']
+        self.assertRegex(marker, '^[a-f0-9]{32}$')
+        self.assertNotEqual(row['id'], marker)
+        self.assertRaises(ValueError, self.view.entry, self.root, marker)
+        self.command('close', view=view)
+        # A newer file moves the same item onto the next page.
+        path = self.root/'Demo/снег-000.mp4'
+        os.utime(path, (5000, 5000))
+        view = self.ready()
+        page = self.command('page', view=view, limit=48, anchor=marker)
+        self.assertTrue(page['anchored'])
+        self.assertEqual((page['offset'], page['index']), (48, 48))
+        same = page['items'][0]
+        self.assertEqual(same['marker'], marker)
+        self.assertNotEqual(same['id'], row['id'])
+        self.assertRaises(ValueError, self.view.entry, self.root, row['id'])
+        self.command('close', view=view)
+        (self.root/row['name']).unlink()
+        view = self.ready()
+        after = self.command('page', view=view, anchor=marker)
+        self.assertFalse(after['anchored'])
+        self.assertEqual(after['items'][0]['name'], page['items'][1]['name'])
+        self.assertEqual(self.command('page', view=view, anchor=marker, step=-1)['index'], 47)
+        self.assertEqual(self.command('page', view=view, anchor=marker, step=1)['index'], 48)
+
+    def test_deterministic_ties_and_folder_scope(self):
+        self.seed(52)
+        for path in self.root.rglob('*.*'):
+            os.utime(path, (100, 100))
+        start = self.command('start')
+        self.assertTrue(self.view.current.finished.wait(5))
+        page = self.command('page', view=start['view'], limit=96)
+        names = [(x['author'], x['name']) for x in page['items']]
+        self.assertEqual(names, sorted(names))
+        again = self.command('start', refresh=True)
+        self.assertEqual(again['scope'], start['scope'])
+        self.assertTrue(self.view.current.finished.wait(5))
+        marker = page['items'][-1]['marker']
+        last = self.command('page', view=again['view'], anchor=marker, step=1)
+        self.assertEqual(last['index'], 52)
+        self.view.reset()
+        fresh = self.command('start')
+        self.assertNotEqual(fresh['scope'], start['scope'])
+        self.assertTrue(self.view.current.finished.wait(5))
+        lost = self.command('page', view=fresh['view'], anchor=marker, offset=24)
+        self.assertFalse(lost['anchored'])
+        self.assertEqual(lost['offset'], 24)
+        self.assertNotIn(marker, json.dumps(lost))
+
+    def test_anchor_resolves_inside_current_filter(self):
+        self.seed(52)
+        view = self.ready()
+        rows = self.command('page', view=view, limit=96)['items']
+        for item in rows[:25]:
+            self.view.annotate(self.root, dict(id=item['id'], favorite=True))
+        last = rows[24]
+        self.view.annotate(self.root, dict(id=last['id'], favorite=False))
+        page = self.command('page', view=view, favorites=True, offset=24, anchor=last['marker'])
+        self.assertFalse(page['anchored'])
+        self.assertEqual((page['offset'], page['index']), (0, 24))
+        self.assertEqual(page['items'][-1]['id'], rows[23]['id'])
+
     def test_replaced_file_rejected_even_for_an_old_token(self):
         self.seed(2)
         first = self.view.scan(self.root)[0]
@@ -249,6 +333,11 @@ class LibraryTest(Fixture):
                 self.assertTrue(server.gallery.current.finished.wait(3))
                 page = post('gallery', dict(op='page', view=first['view']), 200, server.csrf)
                 self.assertEqual(len(page['items']), 24)
+                post('gallery', dict(op='page', view=first['view'], limit=96), 403)
+                post('gallery', dict(op='page', view=first['view'], limit=48.0), 400, server.csrf)
+                full = post('gallery', dict(op='page', view=first['view'], limit=48), 200, server.csrf)
+                self.assertEqual(len(full['items']), 30)
+                self.assertNotIn(str(self.root), json.dumps(full, ensure_ascii=False))
                 self.assertNotIn(str(self.root), json.dumps(page, ensure_ascii=False))
                 self.assertFalse(any('digest' in row for row in page['items']))
                 post('gallery', dict(op='page', view=first['view'], offset=-1), 400, server.csrf)
