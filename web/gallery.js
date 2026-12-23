@@ -59,11 +59,15 @@ function editTags(item) {
   taggedItem = item;
   $('#tagText').value = item.tags.join(', ');
   $('#tagFile').textContent = item.name;
-  problem('#tagError');
+  fieldProblem($('#tagText'),'#tagError');
   $('#tagDialog').showModal();
   $('#tagText').focus();
 }
 $('#tagCancel').onclick = () => $('#tagDialog').close();
+$('#tagText').oninput = () => {
+  const values=$('#tagText').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+  if (values.length<=12 && values.every(value=>Array.from(value).length<=40)) fieldProblem($('#tagText'),'#tagError');
+};
 $('#tagText').onkeydown = e => {
   if (e.key === 'Enter' && !e.isComposing) $('#saveTags').click();
 };
@@ -76,7 +80,12 @@ $('#saveTags').onclick = async () => {
     if (item!==taggedItem) return;
     $('#tagDialog').close();
     (tileByMarker(item.marker)?.querySelector('.editTags') || galleryQuery).focus({preventScroll:true});
-  } catch(e) { if ($('#tagDialog').open) problem('#tagError',e.message); }
+  } catch(e) {
+    if ($('#tagDialog').open) {
+      fieldProblem($('#tagText'),'#tagError',e.message);
+      $('#tagText').focus();
+    }
+  }
   finally { $('#saveTags').disabled = false; }
 };
 $('#starsOnly').onclick = () => {

@@ -109,7 +109,8 @@ function reportBatch(data) {
   }
   if (live && !cancelling && data.retryIn && (!data.paused || data.routeError))
     $('#current').textContent=t('Пауза по запросу сервера')+' · '+data.retryIn+' '+t('сек.');
-  if (data.checkpointError) say(t('Не удалось сохранить очередь. Оставьте XDrop открытым.'));
+  feedback.warning('#queueWarning',data.checkpointError && live ?
+    t('Не удалось сохранить очередь. Оставьте XDrop открытым.') : '');
 
   $('#stopBatch').hidden = !live;
   $('#stopBatch').disabled = cancelling;

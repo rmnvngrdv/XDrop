@@ -144,8 +144,18 @@ class Server(ThreadingHTTPServer):
             self.destination_id = current
         return current
 
-    def launch_batch(self, queue=None, persist=False, discard=False, allow_direct=False, allow_folder=False):
+    def launch_batch(self, queue=None, persist=False, discard=False, allow_direct=False, allow_folder=False,
+                     retry_of=None):
         folder, prefs = self.folder, self.preferences_data
+        if retry_of is not None:
+            if retry_of.folder != str(folder) or retry_of.prefs['byAuthor'] != prefs['byAuthor']:
+                raise media.Problem("Папка изменилась. Верните папку и способ сортировки из отчёта, чтобы повторить ошибки.")
+            self.destination(folder, retry_of.destination_id)
+            # Keep the original naming and persistence decisions, even if a
+            # second editor has been opened. A later history opt-out wins.
+            prefs = dict(retry_of.prefs, history=retry_of.prefs['history'] and prefs['history'],
+                         days=prefs['days'])
+            persist = retry_of.checkpoint is not None
         lease = None
         try:
             if persist:
@@ -405,9 +415,8 @@ class Server(ThreadingHTTPServer):
                 if route == "batch_retry":
                     if not self.batch or self.batch_key != data.get("job"):
                         raise media.Problem("Этот отчёт больше недоступен. Откройте последний список.")
-                    queue = self.batch.retry()
-                else:
-                    queue = Batch(data.get("text"), data.get("gif") is True, data.get("kinds"))
+                    return self.launch_batch(self.batch.retry(), retry_of=self.batch)
+                queue = Batch(data.get("text"), data.get("gif") is True, data.get("kinds"))
                 return self.launch_batch(queue, data.get("persist") is True)
             if route in ("batch_status", "batch_cancel", "batch_pause", "batch_continue"):
                 if not self.batch or self.batch_key != data.get("job"):

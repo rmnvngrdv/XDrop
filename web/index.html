@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/style.css">
   <script defer src="/locales.js"></script>
   <script defer src="/app.js"></script>
+  <script defer src="/feedback.js"></script>
   <script defer src="/pager.js"></script>
   <script defer src="/queue.js"></script>
   <script defer src="/transfers.js"></script>
@@ -72,7 +73,17 @@
     <button class="plain icon" id="quit" aria-label="Выключить XDrop" title="Выключить XDrop"><svg><use href="#power"/></svg></button>
   </nav>
 </header>
+<div id="alerts">
+  <p id="connectionWarning" role="alert" hidden></p>
+  <p id="queueWarning" role="alert" hidden></p>
+  <div id="notice" hidden></div>
+</div>
 <main>
+  <section id="endScreen" role="status" tabindex="-1" hidden>
+    <h2>XDrop выключен</h2>
+    <p>Теперь вкладку можно закрыть.</p>
+    <label hidden>Несохранённый черновик<textarea id="remainingDraft" rows="5" readonly spellcheck="false"></textarea></label>
+  </section>
   <section id="home">
     <img class="illustration" src="/folder.svg" alt="">
     <h1 id="pageTitle">Скачать медиа из X</h1>
@@ -107,6 +118,12 @@
     </div>
     <button class="primary" type="submit" id="submit"><svg><use href="#find"/></svg><span>Найти медиа</span></button>
   </form>
+  <div id="entryHint">
+    <p id="entryError" role="alert" hidden></p>
+    <div id="sampleLink" hidden>
+      <span>Пример</span> <code dir="ltr">https://x.com/Example/status/123456</code>
+    </div>
+  </div>
   <div id="destination" hidden>
     <button class="plain folderBtn" id="openDestination" title="Открыть папку загрузок">
       <svg><use href="#folder"/></svg><span>Сохранять в</span><b id="destinationPath"></b>
@@ -114,16 +131,11 @@
     <button class="plain" id="changeFolder" aria-label="Изменить папку сохранения">Изменить</button>
   </div>
   <button class="plain" id="sortNote" hidden>По папкам авторов</button>
-  <p id="notice" role="alert" hidden></p>
   <div id="shortcuts">
     <input type="file" id="listFile" accept=".txt,text/plain" hidden>
     <button class="plain" id="importTxt"><svg><use href="#mediaFile"/></svg>Импорт TXT</button>
     <button class="plain" id="mode"><svg><use href="#list"/></svg><span>Несколько ссылок</span></button>
-    <button class="plain" id="demo" aria-controls="sampleLink" aria-expanded="false"><svg><use href="#example"/></svg>Пример ссылки</button>
-  </div>
-  <div id="sampleLink" hidden>
-    <code dir="ltr">https://x.com/Example/status/123456</code>
-    <span>Это пример. Вставьте ссылку на открытый пост из X в поле выше.</span>
+    <button class="plain" id="demo" aria-controls="sampleLink" aria-expanded="false"><svg><use href="#example"/></svg><span><span>Пример ссылки</span><span>Скрыть пример</span></span></button>
   </div>
   <section id="queue" aria-label="Массовая загрузка" hidden>
     <div class="queueCard">
@@ -246,6 +258,7 @@
 <dialog id="settingsDialog" aria-labelledby="settingsTitle">
   <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
   <h2 id="settingsTitle">Настройки</h2>
+  <div class="dialogBody">
   <div class="settingRow">
     <label for="language">Язык интерфейса</label>
     <label class="choice"><select id="language">
@@ -268,6 +281,7 @@
   </div>
   <div id="customName" hidden>
     <div class="pathEntry"><input id="pattern" maxlength="100" spellcheck="false" aria-label="Шаблон имени"></div>
+    <p id="patternError" class="problem" role="alert" hidden></p>
     <div id="tokens"></div>
   </div>
   <div id="folderExample"><svg><use href="#folder"/></svg><div><small id="examplePath"></small><b id="namePreview" aria-live="polite"></b></div></div>
@@ -281,6 +295,7 @@
     <label class="choice"><select id="days"><option value="30">30 дней</option><option value="0">До очистки</option></select><svg><use href="#chevron"/></svg></label>
   </div>
   <p id="retentionHelp" hidden>При сохранении записи старше 30 дней будут удалены.</p>
+  </div>
   <p id="settingsError" class="problem" role="alert" hidden></p>
   <div class="end"><button class="plain" id="cancelSettings">Отмена</button><button class="primary" id="applySettings">Сохранить</button></div>
 </dialog>
@@ -290,11 +305,13 @@
   <div id="historyInfo"><span id="historyMode"></span><button class="plain" id="configureHistory">Настройки</button></div>
   <div class="pathEntry"><svg><use href="#find"/></svg><input type="search" id="historyQuery" placeholder="Автор, имя файла или номер поста" aria-label="Поиск по истории" autocomplete="off" maxlength="256" spellcheck="false"></div>
   <p id="historyError" class="problem" role="alert" hidden></p>
+  <div class="messageSlot"><div id="historyMessage" hidden></div></div>
   <div id="entries" aria-live="polite"></div>
   <div id="historyFoot">
     <button class="plain" id="clearHistory"><svg><use href="#bin"/></svg>Очистить историю</button>
     <button class="plain" id="exportCsv"><svg><use href="#down"/></svg>Экспорт CSV</button>
     <button class="soft" id="moreHistory" hidden>Показать ещё</button>
+    <button class="soft" id="retryHistory" hidden>Попробовать снова</button>
   </div>
 </dialog>
 <dialog id="confirmDialog" aria-labelledby="confirmTitle">
@@ -330,6 +347,7 @@
 <dialog id="folderDialog" aria-labelledby="chooserTitle">
   <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
   <h2 id="chooserTitle">Папка для загрузок</h2>
+  <div class="dialogBody">
   <div class="locations">
     <button class="soft" id="toHome">Домашняя</button>
     <button class="soft" id="toDefault">По умолчанию</button>
@@ -347,6 +365,7 @@
   </div>
   <p id="folderHint">Откройте папку из списка или введите полный путь. Скачанные файлы останутся на месте.</p>
   <p id="folderError" role="alert" hidden></p>
+  </div>
   <div class="end">
     <button class="plain" id="cancelFolder">Отмена</button>
     <button class="primary" id="applyFolder">Выбрать папку</button>
@@ -358,7 +377,7 @@
     <div><h2 id="pmTitle">ProxyMania</h2><small>API v2 · proxymania.dev</small></div>
     <button id="pmDisconnect" class="plain" hidden>Отключить</button>
   </div>
-  <div id="pmMessage" role="status" hidden></div>
+  <div class="messageSlot"><div id="pmMessage" hidden></div></div>
   <div id="pmWait" hidden></div>
   <div id="pmSavedKey" hidden>
     <small>Ключ сохранён в системной связке</small>
@@ -481,7 +500,7 @@
 <dialog id="px" aria-labelledby="pxTitle">
   <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
   <div class="pxHeading"><h2 id="pxTitle">Прокси</h2><b id="pxCount"></b></div>
-  <div id="pxMsg" role="status" hidden></div>
+  <div class="messageSlot"><div id="pxMsg" hidden></div></div>
   <div id="pxList">
     <div id="pxPolicy" class="pxBar">
       <label>Подключение<select id="pxMode"><option value="direct">Напрямую</option><option value="fixed">Один прокси</option><option value="round">По очереди для каждого поста</option></select></label>

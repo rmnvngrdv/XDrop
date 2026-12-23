@@ -6,14 +6,10 @@
   const protocols = {socks5:'SOCKS5', http:'HTTP CONNECT', https:'HTTPS (TLS)', vless:'VLESS · Xray'};
   const networks = {'':'—', shared:'Shared', datacenter:'Datacenter', '4G':'4G', '5G':'5G'};
   const selected = new Set(), pages = pager('px',render);
-  let state, pending, toast, visible = [], sampleCursor = 0, exportIds = [];
+  let state, pending, visible = [], sampleCursor = 0, exportIds = [];
   const call = (op, extra = {}) => api('proxies', {op, revision:state?.revision, ...extra});
-  function message(text = '', error = false) {
-    clearTimeout(toast);
-    el('Msg').textContent = text;
-    el('Msg').hidden = !text;
-    el('Msg').classList.toggle('bad', error);
-    if (text && !error) toast = setTimeout(() => message(), 4600);
+  function message(text = '', error = false, kind='success') {
+    feedback.show(el('Msg'),text,error ? 'error' : kind,'proxy');
   }
   function task(button, action) {
     button.onclick = async () => {
@@ -107,7 +103,7 @@
     el('Sel').textContent = selected.size || '';
   }
   async function check(id, quiet=false) {
-    if (!quiet) message(t('Проверяю соединение…'));
+    if (!quiet) message(t('Проверяю соединение…'),false,'progress');
     const next = await call('check',{id,delta:true});
     if (state.revision !== next.revision) return;
     const r = state.rows.find(v => v.id === id);
@@ -165,7 +161,7 @@
       if (!box.open || el('List').hidden || !item.isConnected || document.hidden) return;
       try { await navigator.clipboard.writeText(value); }
       catch { throw new Error(t('Нет доступа к буферу обмена.')); }
-      message(t('Строка скопирована. Учитывайте историю буфера обмена.'));
+      message(t('Строка скопирована. Учитывайте историю буфера обмена.'),false,'info');
     }));
     item.append(checkBox,node('span',flag(r.country),'pxFlag'),host,node('span',protocols[r.protocol],'pxProto'),pw,info,actions);
     return item;
@@ -233,7 +229,7 @@
     el('Omit').hidden = csv || !(el('Format').value === 'plain' ||
       (el('Format').value === 'custom' && !el('Custom').value.includes('{login}')));
   }
-  el('Editor').oninput = () => { clearDraft(); format(); };
+  el('Editor').oninput = () => { message(); clearDraft(); format(); };
   el('Back').onclick = () => { editor(''); el('Import').focus(); };
   el('Import').onclick = () => { countries('Area',regions,false); editor('import'); };
   el('Export').onclick = () => {

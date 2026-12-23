@@ -78,6 +78,37 @@ class Checkpoints(unittest.TestCase):
             self.assertEqual(b.saved, 3)
             self.assertFalse(checkpoint.filename().exists())
 
+    def test_retry_uses_the_report_snapshot_and_respects_history_opt_out(self):
+        with app.Server(0, self.folder) as server:
+            server.preferences_data = dict(storage.DEFAULTS, template='first_{id}', history=True)
+            with patch.object(media, 'lookup', side_effect=media.Problem('offline')):
+                job = server.action('batch', dict(text=LINK, kinds=['photo'], persist=True))
+                self.wait_until(lambda: not server.batch.active)
+            server.preferences_data = dict(storage.DEFAULTS, template='later_{id}', history=False)
+            other = dict(text=OTHER, kinds=['video'], gif=True, persist=False)
+            retry = server.action('batch_retry', dict(job, **other))
+            self.wait_until(lambda: not server.batch.active)
+            data = server.action('batch_status', dict(retry, input=True))
+            self.assertEqual(data['text'], LINK)
+            self.assertTrue(data['durable'])
+            self.assertFalse(data['gif'])
+            self.assertEqual(data['kinds'], ['photo'])
+            self.assertFalse(server.batch.prefs['history'])
+            self.assertEqual(server.batch.prefs['template'], 'first_{id}')
+            self.assertEqual(data['saved'], 1)
+            self.assertTrue(data['rows'][0]['files'][0]['name'].startswith('first_'))
+            self.assertIsNone(checkpoint.pending())
+
+    def test_retry_cannot_silently_switch_to_another_destination(self):
+        with app.Server(0, self.folder) as server:
+            job = server.action('batch', dict(text='invalid', persist=False))
+            self.wait_until(lambda: not server.batch.active)
+            server.action('set_folder', dict(path=str(self.folder/'different')))
+            with self.assertRaises(media.Problem):
+                server.action('batch_retry', job)
+            self.assertEqual(server.batch_key, job['job'])
+            self.assertFalse(server.batch.active)
+
     def test_interrupt_keeps_checkpoint(self):
         with app.Server(0, self.folder) as server:
             b = Batch(LINK)

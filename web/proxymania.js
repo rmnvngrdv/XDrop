@@ -61,10 +61,8 @@
   function options(name, values, label=String) {
     el(name).replaceChildren(...values.map(v => new Option(label(v),v)));
   }
-  function message(value='', error=false) {
-    el('Message').hidden = !value;
-    el('Message').classList.toggle('bad',error);
-    el('Message').textContent = value;
+  function message(value='', error=false, kind='success') {
+    feedback.show(el('Message'),value,error ? 'error' : kind,'account');
   }
   function limits() {
     clearInterval(clock);
@@ -95,7 +93,7 @@
       busy = true;
       box.setAttribute('aria-busy','true');
       box.querySelectorAll('#pmLogin,#pmAccount,#pmConfirm,#pmSavedKey').forEach(panel => { panel.inert = true; });
-      message(loading ? loading() : t('Запрос к ProxyMania…'));
+      message(loading ? loading() : t('Запрос к ProxyMania…'),false,'progress');
       try {
         const response = await action();
         message(response || '');
@@ -405,7 +403,7 @@
     el('Account').inert=true;
     el('SavedKey').inert=true;
     el('Disconnect').disabled=true;
-    message(loading);
+    message(loading,false,'progress');
     try {
       await action();
       if (state!==session || !box.open) return;

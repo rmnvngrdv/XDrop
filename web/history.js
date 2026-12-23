@@ -34,15 +34,19 @@ async function historyPage(more = false) {
   const seq = ++historyRequest, query = $('#historyQuery').value.trim();
   const list = $('#entries');
   problem('#historyError');
-  $('#moreHistory').hidden = true;
-  if (!more) {
-    cursor = 0;
-    list.replaceChildren();
-    list.scrollTop = 0;
-  }
+  $('#retryHistory').hidden=true;
+  $('#moreHistory').disabled = true;
+  list.setAttribute('aria-busy','true');
+  $('#exportCsv').disabled = $('#clearHistory').disabled = true;
   try {
-    const result = await api('history',{query,before:cursor});
+    const result = await api('history',{query,before:more ? cursor : 0});
     if (seq !== historyRequest) return;
+    if (!more) {
+      cursor = 0;
+      list.replaceChildren();
+      list.scrollTop = 0;
+    }
+    const start=list.childElementCount;
     for (const row of result.items) {
       list.append(historyRow(row));
       cursor = row.id;
@@ -52,10 +56,35 @@ async function historyPage(more = false) {
       empty.textContent = query ? t('Ничего не найдено') : config.history ?
         t('Здесь появятся новые скачанные файлы.') : t('Включите историю в настройках, чтобы видеть здесь новые загрузки.');
       list.append(empty);
+      if (query) {
+        const clear=document.createElement('button');
+        clear.className='plain';
+        clear.textContent=t('Сбросить фильтры');
+        clear.onclick=()=>{ $('#historyQuery').value=''; $('#historyQuery').focus(); historyPage(); };
+        empty.append(document.createElement('br'),clear);
+      }
     }
+    $('#exportCsv').disabled = !cursor;
     $('#clearHistory').disabled = !cursor && !query;
     $('#moreHistory').hidden = !result.more;
-  } catch(e) { if (seq === historyRequest) problem('#historyError',e.message); }
+    if (more && result.items.length) {
+      const first=list.children[start];
+      first.tabIndex=-1;
+      first.focus({preventScroll:true});
+      first.scrollIntoView({block:'nearest'});
+    }
+  } catch(e) {
+    if (seq !== historyRequest) return;
+    problem('#historyError',e.message);
+    $('#moreHistory').hidden = true;
+    $('#retryHistory').hidden=false;
+    $('#retryHistory').onclick=()=>historyPage(more);
+  } finally {
+    if (seq===historyRequest) {
+      list.removeAttribute('aria-busy');
+      $('#moreHistory').disabled=false;
+    }
+  }
 }
 $('#historyBtn').onclick = () => {
   $('#historyMode').textContent = (config.history ? t('Запись включена') : t('Запись выключена')) +
@@ -65,12 +94,14 @@ $('#historyBtn').onclick = () => {
   $('#historyQuery').focus();
   historyPage();
 };
-$('#historyQuery').oninput = () => {
+$('#historyQuery').oninput = e => {
   clearTimeout(pendingSearch);
   ++historyRequest;
   $('#moreHistory').hidden = true;
-  pendingSearch = setTimeout(()=>historyPage(),180);
+  $('#retryHistory').hidden = true;
+  if (!e.isComposing) pendingSearch = setTimeout(()=>historyPage(),180);
 };
+$('#historyQuery').oncompositionend = $('#historyQuery').oninput;
 journal.onclose = () => {
   clearTimeout(pendingSearch);
   ++historyRequest;
@@ -89,6 +120,7 @@ $('#exportCsv').onclick = async () => {
     a.download = 'XDrop-history.csv';
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    feedback.show($('#historyMessage'),t('CSV готов.'),'success','export');
   } catch(e) { problem('#historyError',e.message); }
   finally { button.disabled = false; }
 };
@@ -100,6 +132,7 @@ $('#confirmClear').onclick = async () => {
     await api('clear_history',{confirm:true});
     $('#historyQuery').value = '';
     await historyPage();
+    feedback.show($('#historyMessage'),t('История очищена.'),'success','clear');
   } catch(e) { problem('#historyError',e.message); }
   finally { $('#confirmDialog').close(); $('#confirmClear').disabled = false; }
 };

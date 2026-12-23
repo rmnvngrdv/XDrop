@@ -108,17 +108,12 @@ function routeBadge(route) {
   badge.title=$('#pxBtn').title=t('Прокси')+' · '+label;
 }
 $('#routeBadge').onclick=()=>$('#pxBtn').click();
-function say(message = '') {
-  if (stopped) return;
-  notice.hidden = !message;
-  notice.textContent = message;
-}
 const kinds = Array.from(document.querySelectorAll('#filters input'));
 const selectedKinds = () => kinds.filter(box => box.checked).map(box => box.value);
 kinds.forEach(box => box.onchange = () => {
   if (!selectedKinds().length) {
     box.checked = true;
-    say(t('Выберите хотя бы один тип медиа.'));
+    say(t('Выберите хотя бы один тип медиа.'),'info');
   } else say();
   sync();
 });
@@ -170,6 +165,7 @@ function reset() {
 }
 function edit() {
   showExample(false);
+  if (input.value.trim()) fieldProblem(input,'#entryError');
   if (post) reset();
   const expanded = manual || lines().length > 1;
   if (multi !== expanded) setMode(expanded);
@@ -215,10 +211,11 @@ $('#pasteBtn').onclick = async () => {
     input.focus();
   } catch {
     input.focus();
-    say(t('Вставьте ссылку с помощью Ctrl + V или через меню поля ввода.'));
+    say(t('Вставьте ссылку с помощью Ctrl + V или через меню поля ввода.'),'info');
   }
 };
 function showExample(visible) {
+  if (visible) fieldProblem(input,'#entryError');
   $('#sampleLink').hidden = !visible;
   demo.setAttribute('aria-expanded', String(visible));
 }
@@ -227,7 +224,12 @@ form.onsubmit = async ev => {
   showExample(false);
   ev.preventDefault();
   if (looking || running || quitting || stopped) return;
-  if (!input.value.trim()) { say(t('Сначала вставьте ссылку на пост.')); input.focus(); return; }
+  if (!input.value.trim()) {
+    fieldProblem(input,'#entryError',t('Сначала вставьте ссылку на пост.'));
+    input.focus();
+    return;
+  }
+  fieldProblem(input,'#entryError');
   if (multi || lines().length > 1) return runBatch();
   looking = true;
   say();
@@ -238,7 +240,9 @@ form.onsubmit = async ev => {
     render();
   } catch (e) {
     reset();
-    say(e.message);
+    if (e.message===t('Вставьте ссылку на пост из X или Twitter, например x.com/user/status/123456.')) {
+      fieldProblem(input,'#entryError',t('Проверьте ссылку на пост из X или Twitter.'));
+    } else say(e.message);
     input.select();
   } finally { looking = false; sync(); }
 };

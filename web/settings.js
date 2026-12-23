@@ -41,8 +41,12 @@ function showReportFolder() {
   $('#batchFolder').title = reportPath;
 }
 function folderProblem(message = '') {
-  $('#folderError').hidden = !message;
-  $('#folderError').textContent = message;
+  for (const field of [pathInput,$('#childName')]) fieldProblem(field,'#folderError');
+  if (message) {
+    const field = $('#newDirRow').hidden || !pathInput.value ? pathInput : $('#childName');
+    fieldProblem(field,'#folderError',message);
+    field.focus();
+  }
 }
 function addFolder(show) {
   $('#newDirRow').hidden = !show;
@@ -56,7 +60,7 @@ async function browse(path) {
   addFolder(false);
   const list = $('#dirList');
   list.textContent = t('Открываю…');
-  pathInput.value = path;
+  pathInput.value = path || '';
   $('#applyFolder').disabled = true;
   $('#upDir').disabled = true;
   try {
@@ -107,7 +111,11 @@ pathInput.oninput = () => {
   $('#dirList').textContent = t('Нажмите Enter, чтобы открыть папку. Новый путь можно сохранить сразу.');
   folderProblem();
 };
-$('#childName').onkeydown = e => { if (e.key==='Enter') { e.preventDefault(); $('#applyFolder').click(); } };
+$('#childName').oninput = () => {
+  const name=$('#childName').value.trim();
+  if (name && name!=='.' && name!=='..' && !name.includes('/')) folderProblem();
+};
+$('#childName').onkeydown = e => { if (e.key==='Enter' && !e.isComposing) { e.preventDefault(); $('#applyFolder').click(); } };
 $('#applyFolder').onclick = async () => {
   let path = pathInput.value;
   if (!$('#newDirRow').hidden) {
@@ -124,7 +132,7 @@ $('#applyFolder').onclick = async () => {
     const response = await api('set_folder',{path});
     displayFolder(response.folder);
     folderDialog.close();
-    say();
+    say(t('Папка выбрана.'),'success','folder');
   } catch (e) { folderProblem(e.message); }
   finally { $('#applyFolder').disabled = false; }
 };
@@ -133,7 +141,7 @@ async function openFolder(event) {
   const fromReport = event?.currentTarget?.id === 'batchFolder';
   const currentPost = event?.currentTarget?.id === 'openDestination' && config.byAuthor && post;
   try { await api('folder',fromReport ? {report:reportId} : currentPost ? {post:post.key} : {}); }
-  catch(e) { $('#helpDialog').close(); say(e.message + ' ' + (fromReport ? reportPath : config.folder || '')); }
+  catch(e) { $('#helpDialog').close(); say(e.message); }
 }
 document.querySelectorAll('.folderBtn').forEach(button => button.onclick = openFolder);
 $('#about').onclick = () => $('#helpDialog').showModal();
@@ -153,11 +161,14 @@ $('#off').onclick = async () => {
   try {
     const reply = await api('quit');
     if (reply?.ok !== true) throw new Error(t('XDrop не подтвердил выключение.'));
+    feedback.clear(notice);
+    $('#alerts').hidden = true;
     document.body.className = 'stopped';
     $('.led').classList.add('offline');
     $('.led + span').textContent = t('Выключено');
-    say(t('XDrop выключен. Теперь вкладку можно закрыть.'));
     stopped = true;
+    $('#endScreen').hidden = false;
+    $('#endScreen').focus();
   } catch(e) { say(e.message); }
   finally {
     quitting = false;
@@ -221,10 +232,25 @@ let previewSeq = 0;
 async function nameSample() {
   const seq = ++previewSeq;
   $('#customName').hidden = $('#nameStyle').value !== 'custom';
+  const field=$('#pattern');
+  const custom=!$('#customName').hidden;
+  if (!custom) fieldProblem(field,'#patternError');
+  if (custom && !field.value.trim()) {
+    $('#namePreview').textContent='—';
+    return;
+  }
   try {
     const result = await api('name_preview',{template:templateValue(),byAuthor:$('#byAuthor').checked});
-    if (seq === previewSeq) $('#namePreview').textContent = result.name;
-  } catch(e) { if (seq === previewSeq) $('#namePreview').textContent = e.message; }
+    if (seq!==previewSeq) return;
+    $('#namePreview').textContent = result.name;
+    fieldProblem(field,'#patternError');
+  } catch(e) {
+    if (seq!==previewSeq) return;
+    $('#namePreview').textContent='—';
+    if (custom && e.message===t('Используйте только доступные поля и обычное имя файла без пути.')) {
+      fieldProblem(field,'#patternError',e.message);
+    } else problem('#settingsError',e.message);
+  }
 }
 for (const key of ['author','date','num','id','resolution','type']) {
   const button = document.createElement('button');
@@ -244,11 +270,6 @@ function settingsNote() {
   $('#examplePath').textContent = config.folder.replace(/\/$/,'') + ($('#byAuthor').checked ? '/Example' : '') + '/';
   $('#retentionHelp').hidden = config.days !== 0 || $('#days').value !== '30';
 }
-function problem(id, text = '') {
-  const el = $(id);
-  el.textContent = text;
-  el.hidden = !text;
-}
 function currencyOptions(select, locale, value) {
   const auto = t('Авто')+' · '+displayCurrency(locale);
   select.replaceChildren(new Option(auto,'auto'),...['RUB','USD','CNY'].map(code => new Option(code,code)));
@@ -265,16 +286,20 @@ function openSettings() {
   const pattern = config.template || '';
   $('#nameStyle').value = Array.from($('#nameStyle').options).some(o=>o.value===pattern) ? pattern : 'custom';
   $('#pattern').value = pattern || '{id}_{num}';
+  fieldProblem($('#pattern'),'#patternError');
   settingsNote();
   problem('#settingsError');
   settingsDialog.showModal();
+  $('#settingsDialog .dialogBody').scrollTop=0;
 }
 $('#settingsBtn').onclick = $('#sortNote').onclick = openSettings;
 $('#cancelSettings').onclick = () => settingsDialog.close();
 $('#byAuthor').onchange = $('#days').onchange = settingsNote;
 $('#applySettings').onclick = async () => {
+  problem('#settingsError');
   if ($('#nameStyle').value === 'custom' && !templateValue().trim()) {
-    problem('#settingsError',t('Используйте только доступные поля и обычное имя файла без пути.'));
+    fieldProblem($('#pattern'),'#patternError',t('Используйте только доступные поля и обычное имя файла без пути.'));
+    $('#pattern').focus();
     return;
   }
   $('#applySettings').disabled = true;
@@ -287,7 +312,13 @@ $('#applySettings').onclick = async () => {
     lang = config.language;
     settingsDialog.close();
     repaint();
+    say(t('Настройки сохранены.'),'success','settings');
   } catch(e) {
+    if (e.message===t('Используйте только доступные поля и обычное имя файла без пути.')) {
+      fieldProblem($('#pattern'),'#patternError',e.message);
+      $('#pattern').focus();
+      return;
+    }
     problem('#settingsError',e.message);
     if (e.message===t('Валюта изменена в другой вкладке. Откройте окно заново.')) {
       try {

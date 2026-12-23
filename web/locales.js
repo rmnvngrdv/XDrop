@@ -1,6 +1,19 @@
 'use strict';
 // Russian UI text maps to English and Simplified Chinese.
 const strings = {
+  "Папка изменилась. Верните папку и способ сортировки из отчёта, чтобы повторить ошибки.": ["Restore the folder and author grouping shown in the report before retrying.", "重试前请恢复报告中的文件夹及按作者分组设置。"],
+  "Скрыть пример": ["Hide example", "隐藏示例"],
+  "Пример": ["Example", "示例"],
+  "Проверьте ссылку на пост из X или Twitter.": ["Check the X or Twitter post link.", "请检查 X 或 Twitter 帖子链接。"],
+  "XDrop выключен": ["XDrop is off", "XDrop 已关闭"],
+  "Теперь вкладку можно закрыть.": ["You can now close this tab.", "现在可以关闭此标签页。"],
+  "Несохранённый черновик": ["Unsaved draft", "未保存的草稿"],
+  "Настройки сохранены.": ["Settings saved.", "设置已保存。"],
+  "Папка выбрана.": ["Folder selected.", "已选择文件夹。"],
+  "История очищена.": ["History cleared.", "历史记录已清空。"],
+  "CSV готов.": ["CSV ready.", "CSV 已准备好。"],
+  "Нет связи": ["Disconnected", "连接中断"],
+  "Не удалось прочитать историю. Попробуйте снова.": ["Could not read the history. Try again.", "无法读取历史记录，请重试。"],
   "Предыдущий файл": ["Previous file", "上一个文件"],
   "Следующий файл": ["Next file", "下一个文件"],
   "Больше не в избранном": ["Removed from favorites", "已取消收藏"],
