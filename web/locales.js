@@ -1,6 +1,7 @@
 'use strict';
 // Russian UI text maps to English and Simplified Chinese.
 const strings = {
+  "Вне текущей выборки": ["Outside the current filter", "已不符合当前筛选条件"],
   "Вставьте список прокси или выберите файл.": ["Paste a proxy list or select a file.", "请粘贴代理列表或选择文件。"],
   "Предыдущий список хранится отдельно. Чтобы объединить списки, смените режим.": ["Your previous list is separate. Switch modes to combine the lists.", "之前的列表单独保留。切换模式即可合并。"],
   "XDrop · На главную": ["XDrop · Home", "XDrop · 返回首页"],

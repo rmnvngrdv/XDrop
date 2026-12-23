@@ -79,7 +79,9 @@ $('#saveTags').onclick = async () => {
     await annotate(item,{tags});
     if (item!==taggedItem) return;
     $('#tagDialog').close();
-    (tileByMarker(item.marker)?.querySelector('.editTags') || galleryQuery).focus({preventScroll:true});
+    const neighbor=currentPage && mediaGrid.querySelectorAll('.tile')[Math.min(currentPage.items.length-1,
+      currentPage.index-currentPage.offset)];
+    ((tileByMarker(item.marker) || neighbor)?.querySelector('.editTags') || galleryQuery).focus({preventScroll:true});
   } catch(e) {
     if ($('#tagDialog').open) {
       fieldProblem($('#tagText'),'#tagError',e.message);
@@ -108,7 +110,7 @@ function localCard(item) {
   cover.setAttribute('aria-label',item.name);
   cover.onclick = () => localPreview(item);
   cover.append(svgIcon(item.kind === 'video' ? 'play' : 'mediaFile'));
-  if (item.kind !== 'audio') {
+  if (item.kind !== 'audio' && (item.kind!=='video' || config.ffmpeg)) {
     const img = document.createElement('img');
     img.alt = '';
     img.loading = 'lazy';
@@ -212,6 +214,7 @@ function paintGallery(data, target, focus='') {
     currentPage.items.every((item,i)=>item.id===data.items[i].id) && data.revision===galleryRevision;
   galleryRevision = data.revision;
   currentPage = data;
+  mediaGrid.inert=false;
   galleryPlace = {...target, offset:data.offset, limit:data.limit};
   if (!same || !data.items.length) {
     if (data.items.length) mediaGrid.replaceChildren(...data.items.map(localCard));
@@ -296,7 +299,21 @@ async function loadGallery(target, options={}) {
   } catch(e) {
     if (seq!==pageSequence) return false;
     mediaGrid.removeAttribute('aria-busy');
+    if (e.message===t('Обновите галерею и попробуйте ещё раз.') ||
+        e.message===t('Не удалось открыть галерею. Проверьте папку загрузок.')) {
+      if ($('#preview').open) $('#preview').close();
+      if ($('#tagDialog').open) $('#tagDialog').close();
+      stopGallery();
+      scanProgress(false);
+      $('#totalLocal').textContent='';
+      galleryProblem(e,()=>scanGallery(true),true);
+      return false;
+    }
     if (!currentPage || poll) scanProgress(false);
+    if (!currentPage && mediaGrid.inert) {
+      mediaGrid.inert=false;
+      mediaGrid.replaceChildren();
+    }
     galleryProblem(e,()=>loadGallery(target,options),!currentPage);
     return false;
   }
@@ -305,18 +322,28 @@ function turnGallery(offset, limit, resizing) {
   const target = resizing ? position() : {...galleryPlace,offset,anchor:'',top:0};
   return loadGallery({...target,limit});
 }
-function filterGallery() {
+function filterTarget() {
   const next=filters();
   const previous=position();
+  if (previous.query===next.query && previous.kind===next.kind &&
+      previous.favorites===next.favorites) return previous;
   if (!filtered(previous) && filtered(next)) generalPlace=previous;
   const saved=!filtered(next) && filtered(previous) && generalPlace;
+  return {...initialPlace(),...(saved || {}),limit:previous.limit,...next};
+}
+function filterGallery() {
+  const target=filterTarget();
   galleryPager.reset();
-  return loadGallery({...initialPlace(),limit:previous.limit,...(saved || {}),...next});
+  if (!galleryView) {
+    galleryPlace=target;
+    return;
+  }
+  return loadGallery(target);
 }
 function releaseView(view,keepalive=false) {
   if (view && !stopped) api('gallery',{op:'close',view},keepalive).catch(()=>{});
 }
-function stopGallery(keepalive=false) {
+function stopGallery(keepalive=false, keepGrid=false) {
   cancelGalleryRequests();
   clearTimeout(thumbTimer);
   ++scanSequence;
@@ -324,7 +351,8 @@ function stopGallery(keepalive=false) {
   galleryView = '';
   currentPage = taggedItem = null;
   recentCards.clear();
-  mediaGrid.replaceChildren();
+  mediaGrid.inert=keepGrid;
+  if (!keepGrid) mediaGrid.replaceChildren();
   mediaGrid.removeAttribute('aria-busy');
   $('#galleryPager').hidden=true;
   galleryProblem();
@@ -347,8 +375,8 @@ function forgetGallery() {
   }
 }
 async function scanGallery(refresh=false) {
-  if (currentPage) galleryPlace=position();
-  stopGallery();
+  if (currentPage) galleryPlace=filterTarget();
+  stopGallery(false,refresh && !!currentPage);
   const seq = scanSequence;
   galleryPager.reset();
   galleryRevision = 0;
@@ -358,13 +386,18 @@ async function scanGallery(refresh=false) {
   try {
     const data = await api('gallery',{op:'start',refresh});
     if (seq!==scanSequence || !libraryDialog.open) return releaseView(data.view);
-    if (galleryScope!==data.scope) clearPlace();
+    if (galleryScope && galleryScope!==data.scope) {
+      clearPlace();
+      mediaGrid.replaceChildren();
+    } else galleryPlace=filterTarget();
     galleryScope=data.scope;
     galleryView=data.view;
     setFilters(galleryPlace);
     await loadGallery(galleryPlace);
   } catch(e) {
     if (seq!==scanSequence) return;
+    mediaGrid.inert=false;
+    mediaGrid.replaceChildren();
     scanProgress(false);
     $('#totalLocal').textContent='';
     galleryProblem(e,()=>scanGallery(true),true);
@@ -378,8 +411,9 @@ function syncGallery(view, state) {
     if ($('#tagDialog').open) $('#tagDialog').close();
     return scanGallery();
   }
-  if (state.revision>galleryRevision && !mediaGrid.hasAttribute('aria-busy') &&
-      !document.querySelector('dialog[open]:not(#galleryDialog)')) loadGallery(position());
+  if (state.revision<=galleryRevision || mediaGrid.hasAttribute('aria-busy')) return;
+  if (viewed) refreshViewed();
+  else if (!document.querySelector('dialog[open]:not(#galleryDialog)')) loadGallery(position());
 }
 async function checkGallery() {
   const view=galleryView;
@@ -400,6 +434,8 @@ $('#galleryBtn').onclick = () => {
 };
 libraryDialog.onclose = () => {
   if (libraryDialog.open) return;
+  // The dialog may close before the search debounce fires.
+  galleryPlace=filterTarget();
   stopGallery();
   galleryPager.reset();
 };

@@ -137,6 +137,7 @@ async function checkTransfer(c, job) {
   while (!stopped) {
     try { return await api('progress',{job}); }
     catch (error) {
+      if (stopped) return;
       if (error.message===t('Загрузка не найдена. Проверьте папку загрузок.') ||
           error.message===t('Сеанс завершён. Обновите страницу.')) throw error;
       const progress=transferProgress;

@@ -31,7 +31,8 @@ function updateViewerCount() {
   if (!viewed || !currentPage) return;
   const {item,index,removed} = viewed;
   const count = currentPage.total.toLocaleString(lang)+(currentPage.done ? '' : '+');
-  $('#viewerPosition').textContent = removed ? t('Больше не в избранном') :
+  $('#viewerPosition').textContent = removed ?
+    (galleryPlace.favorites && !item.favorite ? t('Больше не в избранном') : t('Вне текущей выборки')) :
     (index+1).toLocaleString(lang)+' / '+count;
   viewerPrev.disabled = index<=0;
   viewerNext.disabled = index+(removed ? 0 : 1)>=currentPage.total;
@@ -48,6 +49,21 @@ function localPreview(item) {
   showLocalFile(viewed,true);
   updateViewerCount();
   viewer.showModal();
+}
+async function refreshViewed() {
+  const state=viewed;
+  if (!state || state.busy || state.view!==galleryView) return;
+  state.busy=true;
+  try {
+    const ok=await loadGallery({...galleryPlace,anchor:state.item.marker,top:undefined});
+    if (!ok || viewed!==state || !viewer.open || galleryView!==state.view) return;
+    const {index,offset,items,anchored}=currentPage;
+    state.index=index;
+    state.removed=!anchored;
+    if (anchored) state.item=items[index-offset];
+    else if (galleryPlace.favorites && !galleryPlace.query.trim()) state.item.favorite=false;
+    updateViewerCount();
+  } finally { state.busy=false; }
 }
 async function viewerAction(step) {
   const state=viewed;
@@ -74,7 +90,7 @@ async function viewerAction(step) {
     } else {
       await annotate(state.item,{favorite:!state.item.favorite});
       if (state!==viewed || !viewer.open || state.view!==galleryView) return;
-      state.removed = galleryPlace.favorites && !state.item.favorite;
+      state.removed = !currentPage.anchored;
       state.index=currentPage.index;
     }
   } catch(e) {
