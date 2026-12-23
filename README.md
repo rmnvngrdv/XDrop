@@ -61,7 +61,7 @@ Open the folder or expand a post to see its files. If a link fails, retry it wit
 
 ## Quick start
 
-This checkout contains **2.3.0-rc.1** for local testing. The installation examples below refer to the public 2.2.4 release. Use the [isolated profile](#portable-installation) to try the candidate. Back up your media and profile before testing with your own files.
+This checkout contains **2.3.0-rc.3** for local testing. The installation examples below refer to the public 2.2.4 release. Use the [isolated profile](#portable-installation) to try the candidate. Back up your media and profile before testing with your own files.
 
 With Python 3.8 or later installed, run this command from the project directory.
 
@@ -145,7 +145,9 @@ XDrop remembers the language you choose in Settings. Russian, English and Simpli
 
 «Сверить баланс» обновляет только сумму на счёте ProxyMania. При оплате картой на сайте она может остаться нулевой. Цену можно посмотреть и без пополнения счёта. Выбери «Настройки» → «Валюта ProxyMania» → USD, чтобы видеть оценки в долларах с русским интерфейсом. Под балансом выбери «Свой курс» и введи количество рублей за доллар или запроси курс Банка России. Списание со счёта всегда в рублях.
 
-В версии 2.3.0-rc.1 для переноса коллекции дождись проверки галереи и выбери «Экспорт коллекции». Скопируй медиа отдельно, укажи новую папку загрузок и открой «Импорт коллекции» в галерее. Выбери JSON, проверь совпадения и подтверди импорт. В файле видны теги и контрольные суммы. Храни его в надёжном месте.
+Во время загрузки нажми на логотип XDrop и подготовь следующий список. Черновик останется в этой вкладке до перезагрузки. Запусти его вручную, когда закончится текущая задача. В галерее выбери по 24, 48 или 96 файлов на странице. Введи номер страницы и нажми Enter. Клавишами ← и → можно листать файлы в просмотрщике.
+
+Для переноса коллекции дождись проверки галереи и выбери «Экспорт коллекции». В экспорт попадут и файлы, скрытые фильтрами. Скопируй медиа отдельно, укажи новую папку загрузок и открой «Импорт коллекции» в галерее. Выбери JSON, проверь совпадения и подтверди импорт. В файле видны теги и контрольные суммы. Храни его в надёжном месте.
 
 ### 快速入门
 
@@ -155,7 +157,9 @@ XDrop remembers the language you choose in Settings. Russian, English and Simpli
 
 点击“核对余额”可单独刷新账户余额。余额不足时仍可查看报价。可在设置或账户余额下方选择显示货币。自动模式下，简体中文界面默认显示人民币。选择“手动汇率”并输入每元人民币对应的卢布数，或主动获取俄罗斯央行汇率。换算金额仅供参考，实际扣款以卢布为准。
 
-在 2.3.0-rc.1 中，等媒体库检查完成后，点击“导出媒体库”。请另行复制媒体文件，选好新的下载文件夹，再打开媒体库并点击“导入媒体库”。选择 JSON 文件，核对匹配结果后确认导入。文件中包含未加密的标签和校验值，请妥善保管。
+下载时，点击 XDrop 标志可返回主页并准备下一份列表。草稿只保留在当前标签页中，刷新后会丢失。当前任务完成后，请手动启动下一份列表。媒体库每页可显示 24、48 或 96 个文件。输入页码后按 Enter 键跳转。在查看器中使用 ← 和 → 切换文件。
+
+等媒体库检查完成后，点击“导出媒体库”。导出范围包括被筛选条件隐藏的文件。请另行复制媒体文件，选好新的下载文件夹，再打开媒体库并点击“导入媒体库”。选择 JSON 文件，核对匹配结果后确认导入。文件中包含未加密的标签和校验值，请妥善保管。
 
 ## Download a post or a list
 
@@ -167,6 +171,14 @@ Choose **Example link** to see how to format a post URL. The example is fictiona
 - Results appear in pages of 50, 100 or 200 rows. Both failure actions use the complete report, including rows on other pages.
 - Expand a result for filenames, errors or exclusions. **Retry failed links** retains filters and skips successful attachments. **Edit failed links** lets you fix malformed URLs. Duplicate post IDs in one batch count once.
 - Temporary connection failures get up to two retries, normally after 2 and 5 seconds. Rate limits may increase the wait. Retry delays over one minute require a later manual attempt. A failed file restarts from the beginning.
+
+### Prepare another list
+
+Click the **XDrop logo** to return to the editor without interrupting a download. You can paste links, import a TXT file and choose options for your next task. Use the buttons above the editor to revisit the current download, the last results or the batch report. Start the new list manually after the current task finishes.
+
+The draft lives only in this tab. Copy it before reloading or closing the tab. A saved queue contains the submitted list only. Retrying failed rows keeps their original output settings and skips completed attachments. If you have turned off history since submitting the list, the retry respects that choice.
+
+Brief confirmations disappear after four visible seconds and information messages after five. Hover or focus to pause them. Check the field for input errors. A connectivity warning clears on reconnection. If a transfer loses its status, check its progress before starting anything else.
 
 ## Local proxies
 
@@ -256,13 +268,17 @@ For example, `{date}_{id}_{num}` produces a name such as `2026-12-20_123456_01.m
 
 **Gallery** works offline with history turned off. It shows verified downloads and files restored from a collection in the selected folder and its immediate author subfolders. Refresh after downloading.
 
-In 2.3.0-rc.1 the gallery lists eligible files in modification order, newest first. The first cards appear while file verification continues. The count and search results grow as XDrop checks more files. Select **Show more** to add up to 24 cards at a time. Two tabs can share the same scan. Closing the last gallery stops pending checks. Unchanged files can reuse their checksums until XDrop exits.
+The newest files appear first. The gallery shows verified files while the scan continues. The count and search results grow as more files pass verification. Two tabs can share the same scan. Closing the last gallery stops pending checks. Unchanged files can reuse their checksums until XDrop exits.
 
+- Choose **24, 48 or 96** files per page. Type a page number and press **Enter** or choose **Go to**. Press **Escape** to restore the current number. If the page is still being checked, wait and submit the number again.
+- With 100,000 verified files and 24 per page, page 2,500 shows items 59,977–60,000. Page 4,167 holds the final 16. The gallery displays a single page at a time.
+- A new filter starts on page one. Clearing the filters returns you to your previous place. Reopening Gallery in the same tab restores your filters and position. Reset the view, change the destination or reload the tab to start over.
+- Open a file and use **←** and **→** across page boundaries. With an audio or video player focused, those keys control playback. Neighboring media start paused. Removing a favorite while browsing favorites leaves it open until you move or close the viewer.
 - Star favorites and add up to 12 tags per file, each up to 40 characters.
 - Search by filename, author or tag. Click a tag for an exact match.
 - Local marks depend on the file path and contents. Export before moving or renaming files.
 
-### Transfer a collection in 2.3.0-rc.1
+### Transfer a collection
 
 1. **Export on the source.** Open Gallery and let verification finish. Choose **Export collection → Save JSON**. The browser saves `xdrop-collection.json` with every verified file, including files hidden by a filter and files without marks.
 2. **Copy your media separately.** Keep the same relative names and author folders when possible. Keep the originals until you have checked the copy. XDrop never copies, moves or deletes media during transfer.

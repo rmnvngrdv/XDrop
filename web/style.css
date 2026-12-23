@@ -149,7 +149,7 @@ dialog .folderBtn{font-size:14px;color:var(--green);padding:0;height:auto;margin
 .multi textarea{padding:4px 0;font-size:16px;height:auto;line-height:28px;overflow:auto;resize:vertical;min-height:84px;scrollbar-width:thin}
 #options,#gifSetting{display:flex;align-items:center;gap:11px}
 #options{justify-content:space-between;font-size:14px;font-weight:600;color:var(--sub);padding-left:6px}
-#gifSetting{flex:0 0 auto;gap:8px}
+#gifSetting{flex:0 0 auto;gap:8px;white-space:nowrap}
 #animation{color:var(--ink);height:40px;padding-right:34px}
 #gifSetting svg{top:12px}
 .multi #submit{height:50px}
@@ -742,15 +742,16 @@ footer{flex-wrap:wrap}
 #galleryPager .pgSizeLabel{gap:8px;white-space:nowrap;flex:none}
 #galleryDialog #galleryPager :is(.pgInput,.pgSize){height:39px;border-radius:10px}
 #galleryDialog #galleryPager .pgInput{width:66px;text-align:center;padding:0 3px}
-#galleryPager .pgInput[aria-invalid=true]{border-color:var(--warn);outline-color:var(--warn)}
+.pager:has(.pgHint:not([hidden])){position:relative}
+:is(#px,#pm,#queue,#galleryDialog) .pager .pgInput[aria-invalid=true]{border-color:var(--warn);outline-color:var(--warn)}
 #galleryDialog #galleryPager .pgSize{width:56px}
 #galleryPager .pgControls button{height:39px;min-width:36px;border-radius:10px}
 #galleryPager :is(#galleryPrev,#galleryNext){background:var(--well);color:var(--green);font:500 26px/1 system-ui;padding:0 0 4px}
 #galleryPager .pgGo{height:39px;padding:0 14px;font-size:13px;background:var(--well);color:var(--green)}
 #galleryPager .pgGo:hover,#galleryPager :is(#galleryPrev,#galleryNext):enabled:hover{background:var(--mint);color:#103b2c}
 #galleryPager .pgCount,#galleryPager .pgJumpLabel{display:none}
-#galleryPager .pgHint{position:absolute;bottom:calc(100% + 6px);right:0;max-width:min(330px,100%);background:var(--panel,white);border-radius:11px;padding:10px 14px;box-shadow:0 3px 14px #06141b25;border:1px solid var(--line);color:var(--green)}
-#galleryPager:has([aria-invalid]) .pgHint{color:var(--warn)}
+.pager .pgHint{position:absolute;bottom:calc(100% + 6px);right:0;max-width:min(330px,100%);background:var(--panel,white);border-radius:11px;padding:10px 14px;box-shadow:0 3px 14px #06141b25;border:1px solid var(--line);color:var(--green);z-index:2}
+.pager:has([aria-invalid]) .pgHint{color:var(--warn)}
 #galleryPager .pgRange{font-size:13px}
 #galleryDialog #galleryQuery{min-width:0}
 #galleryDialog .pathEntry{min-width:0}

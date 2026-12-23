@@ -8,8 +8,31 @@ let galleryView = '', galleryScope = '', scanSequence = 0, pageSequence = 0;
 let filterTimer, pollTimer, thumbTimer, galleryRevision = 0, currentPage = null;
 let taggedItem, favoritesOnly = false, generalPlace = null;
 
+// Native lazy loading may queue several screenfuls. Limit work to the
+// scrolling grid and a small margin so a page change can release it quickly.
+const thumbnails = new IntersectionObserver(entries=>{
+  for (const {target:img,isIntersecting} of entries) {
+    if (!isIntersecting || !img.dataset.src || !mediaGrid.contains(img)) continue;
+    thumbnails.unobserve(img);
+    img.src=img.dataset.src;
+    delete img.dataset.src;
+  }
+}, {root:mediaGrid,rootMargin:'80px 0px'});
+function stopThumbnails() {
+  clearTimeout(thumbTimer);
+  thumbnails.disconnect();
+  for (const img of mediaGrid.querySelectorAll('img[src]')) {
+    if (img.complete) continue;
+    img.dataset.src=img.getAttribute('src');
+    img.removeAttribute('src');
+  }
+}
+
 function filters() {
   return {query:galleryQuery.value, kind:galleryType.value, favorites:favoritesOnly};
+}
+function filtersMatch(place) {
+  return place.query===galleryQuery.value && place.kind===galleryType.value && place.favorites===favoritesOnly;
 }
 function filtered(place) {
   return !!(place.query.trim() || place.kind || place.favorites);
@@ -51,6 +74,7 @@ async function annotate(item, fields) {
   if (saved.revision<galleryRevision) return;
   Object.assign(item,saved);
   recentCards.delete(item.id);
+  if (!filtersMatch(galleryPlace)) return filterGallery();
   if (!tileByMarker(item.marker) && !viewed) return checkGallery();
   const target={...position(tileByMarker(item.marker)),anchor:item.marker};
   await loadGallery(target,{focus:fields.tags ? '.editTags' : '.star'});
@@ -113,8 +137,9 @@ function localCard(item) {
   if (item.kind !== 'audio' && (item.kind!=='video' || config.ffmpeg)) {
     const img = document.createElement('img');
     img.alt = '';
-    img.loading = 'lazy';
-    img.onerror = () => img.remove();
+    img.onerror = () => {
+      if (img.hasAttribute('src') && img.complete && !img.naturalWidth) img.remove();
+    };
     img.dataset.src = '/local/thumb/'+item.id;
     cover.append(img);
   }
@@ -217,16 +242,13 @@ function paintGallery(data, target, focus='') {
   mediaGrid.inert=false;
   galleryPlace = {...target, offset:data.offset, limit:data.limit};
   if (!same || !data.items.length) {
+    stopThumbnails();
     if (data.items.length) mediaGrid.replaceChildren(...data.items.map(localCard));
     else mediaGrid.replaceChildren(emptyGallery(data));
     // Let rapid navigation settle before competing with the page request
     // for connection slots or running a decoder for a discarded page.
-    clearTimeout(thumbTimer);
     thumbTimer=setTimeout(()=>{
-      for (const img of mediaGrid.querySelectorAll('img[data-src]')) {
-        img.src=img.dataset.src;
-        delete img.dataset.src;
-      }
+      for (const img of mediaGrid.querySelectorAll('img[data-src]')) thumbnails.observe(img);
     },100);
   }
   if (target.anchor) {
@@ -319,21 +341,24 @@ async function loadGallery(target, options={}) {
   }
 }
 function turnGallery(offset, limit, resizing) {
+  // The old pager remains usable while a filter is settling. Its offsets
+  // apply to the old results only. Keep the new filter and requested size.
+  if (!filtersMatch(galleryPlace)) return filterGallery(limit);
   const target = resizing ? position() : {...galleryPlace,offset,anchor:'',top:0};
   return loadGallery({...target,limit});
 }
 function filterTarget() {
   const next=filters();
   const previous=position();
-  if (previous.query===next.query && previous.kind===next.kind &&
-      previous.favorites===next.favorites) return previous;
+  if (filtersMatch(previous)) return previous;
   if (!filtered(previous) && filtered(next)) generalPlace=previous;
   const saved=!filtered(next) && filtered(previous) && generalPlace;
   return {...initialPlace(),...(saved || {}),limit:previous.limit,...next};
 }
-function filterGallery() {
+function filterGallery(limit) {
   const target=filterTarget();
-  galleryPager.reset();
+  if (limit) target.limit=limit;
+  galleryPager.reset(true);
   if (!galleryView) {
     galleryPlace=target;
     return;
@@ -345,7 +370,7 @@ function releaseView(view,keepalive=false) {
 }
 function stopGallery(keepalive=false, keepGrid=false) {
   cancelGalleryRequests();
-  clearTimeout(thumbTimer);
+  stopThumbnails();
   ++scanSequence;
   releaseView(galleryView,keepalive);
   galleryView = '';
@@ -411,7 +436,7 @@ function syncGallery(view, state) {
     if ($('#tagDialog').open) $('#tagDialog').close();
     return scanGallery();
   }
-  if (state.revision<=galleryRevision || mediaGrid.hasAttribute('aria-busy')) return;
+  if (state.revision<=galleryRevision || mediaGrid.hasAttribute('aria-busy') || !filtersMatch(galleryPlace)) return;
   if (viewed) refreshViewed();
   else if (!document.querySelector('dialog[open]:not(#galleryDialog)')) loadGallery(position());
 }
@@ -447,7 +472,7 @@ galleryQuery.oncompositionend=()=>{
   cancelGalleryRequests();
   filterTimer=setTimeout(filterGallery,120);
 };
-galleryType.onchange = filterGallery;
+galleryType.onchange = () => filterGallery();
 $('#refreshMedia').onclick = () => scanGallery(true);
 
 const galleryMenu = $('#galleryMenu');

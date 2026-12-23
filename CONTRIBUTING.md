@@ -24,6 +24,10 @@ Open the printed address on this computer. Test keyboard navigation, narrow and 
 
 For gallery work, use synthetic files and separate source and destination profiles. Test an empty destination index, renamed files, identical copies with different tags, a missing folder, concurrent tabs, cancellation and repeated import. Check that media and the duplicate index stay byte-identical. Keep all collection exports private.
 
+Exercise page sizes 24, 48 and 96. Try a valid and invalid jump, an incomplete scan and a search immediately followed by a page or size change. Check keyboard navigation across the last item on a page. Verify that closing the gallery releases its server view and reopening it in the same tab restores the visible file.
+
+For editor changes, keep a second draft open while the original task completes. Verify that its text never enters the active queue and that a retry respects the saved options. Check feedback with focus, hover, a hidden tab and a second warning. Record any movement of the form or its actions.
+
 ## Reproducing packages
 
 Run `sh packaging/check.sh` from a clean checkout. It checks the installed size against the extracted files, rebuilds from the portable source archive and compares both output files byte for byte. It uses `/dev/shm` for the second build when writable. To compare machines, use the same commit, the same `SOURCE_DATE_EPOCH` (or unset it on both systems) and compare the SHA-256 lines in the build logs. For differences, record the versions of dpkg-deb, xz, GNU tar and gzip.

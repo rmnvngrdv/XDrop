@@ -23,12 +23,14 @@ class Checkpoints(unittest.TestCase):
             ctx.start()
             self.addCleanup(ctx.stop)
 
-    def wait_until(self, predicate):
-        for _ in range(250):
-            if predicate():
-                return
+    def wait_until(self, predicate, stage='queue transition'):
+        # A worker may commit both the download index and the checkpoint.
+        # Bound the wait by elapsed time, allowing for SQLite's busy timeout.
+        deadline = time.monotonic() + 10
+        while not predicate():
+            if time.monotonic() >= deadline:
+                self.fail('Timed out waiting for ' + stage)
             time.sleep(.01)
-        self.fail('queue timed out')
 
     def test_resume_and_discard(self):
         b = Batch(LINK+'\n'+OTHER, kinds=['photo'])
@@ -83,17 +85,20 @@ class Checkpoints(unittest.TestCase):
             server.preferences_data = dict(storage.DEFAULTS, template='first_{id}', history=True)
             with patch.object(media, 'lookup', side_effect=media.Problem('offline')):
                 job = server.action('batch', dict(text=LINK, kinds=['photo'], persist=True))
-                self.wait_until(lambda: not server.batch.active)
+                self.wait_until(lambda: not server.batch.active, 'the initial failed lookup')
+            self.assertEqual(server.batch.failed, 1)
+            self.assertIsNone(checkpoint.pending())
             server.preferences_data = dict(storage.DEFAULTS, template='later_{id}', history=False)
             other = dict(text=OTHER, kinds=['video'], gif=True, persist=False)
             retry = server.action('batch_retry', dict(job, **other))
-            self.wait_until(lambda: not server.batch.active)
+            self.wait_until(lambda: not server.batch.active, 'the retried download and checkpoint')
             data = server.action('batch_status', dict(retry, input=True))
             self.assertEqual(data['text'], LINK)
             self.assertTrue(data['durable'])
             self.assertFalse(data['gif'])
             self.assertEqual(data['kinds'], ['photo'])
             self.assertFalse(server.batch.prefs['history'])
+            self.assertFalse(storage.history_page('', 0, 0)['items'])
             self.assertEqual(server.batch.prefs['template'], 'first_{id}')
             self.assertEqual(data['saved'], 1)
             self.assertTrue(data['rows'][0]['files'][0]['name'].startswith('first_'))

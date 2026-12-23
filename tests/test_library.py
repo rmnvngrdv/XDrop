@@ -97,6 +97,8 @@ class LibraryTest(Fixture):
                 second = self.command('start')['view']
                 self.assertNotEqual(first, second)
                 job = self.view.current
+                self.assertTrue(job.first_page.is_set())
+                self.assertFalse(job.finished.is_set())
                 self.command('close', view=first)
                 rows = self.command('page', view=second)
                 self.assertFalse(rows['done'])
@@ -109,6 +111,16 @@ class LibraryTest(Fixture):
             self.assertTrue(job.finished.wait(3))
             self.assertLess(read.call_count, 51)
         self.assertEqual(len(self.view.scan(self.root)), 51)
+
+    def test_short_scan_releases_first_page_waiters(self):
+        for n in (0, 7):
+            self.seed(n)
+            view = self.ready()
+            self.assertTrue(self.view.current.first_page.is_set())
+            page = self.command('page', view=view)
+            self.assertTrue(page['done'])
+            self.assertEqual(len(page['items']), n)
+            self.command('close', view=view)
 
     def test_invalid_page_and_stale_views(self):
         self.seed(2)
@@ -167,6 +179,42 @@ class LibraryTest(Fixture):
         self.assertEqual(after['items'][0]['name'], page['items'][1]['name'])
         self.assertEqual(self.command('page', view=view, anchor=marker, step=-1)['index'], 47)
         self.assertEqual(self.command('page', view=view, anchor=marker, step=1)['index'], 48)
+
+    def test_anchor_follows_a_file_with_a_new_timestamp(self):
+        self.seed(57)
+        view = self.ready()
+        row = self.command('page', view=view, offset=25)['items'][0]
+        path = self.root / row['author'] / row['name']
+        for stamp, index in ((8000, 0), (100, 56)):
+            self.command('close', view=view)
+            os.utime(path, (stamp, stamp))
+            view = self.ready()
+            page = self.command('page', view=view, offset=24, anchor=row['marker'])
+            self.assertTrue(page['anchored'])
+            self.assertEqual((page['offset'], page['index']), (index // 24 * 24, index))
+            found = page['items'][index - page['offset']]
+            self.assertEqual(found['name'], row['name'])
+            self.assertNotEqual(found['id'], row['id'])
+        self.command('close', view=view)
+        path.unlink()
+        view = self.ready()
+        page = self.command('page', view=view, offset=48, anchor=row['marker'])
+        self.assertFalse(page['anchored'])
+        self.assertEqual((page['offset'], page['index']), (48, 56))
+        self.assertEqual(page['items'][-1]['name'], 'снег-000.mp4')
+
+    def test_evicted_anchor_waits_for_the_verified_order(self):
+        self.seed(53)
+        view = self.ready()
+        row = self.command('page', view=view, offset=49)['items'][0]
+        positions = self.view.positions
+        positions.recent.pop(row['marker'])
+        rows = self.view.current.rows
+        self.assertEqual(positions.locate(rows[:24], row['marker'], 0, False), (0, False, True))
+        page = self.command('page', view=view, anchor=row['marker'])
+        self.assertTrue(page['anchored'])
+        self.assertEqual((page['offset'], page['index']), (48, 49))
+        self.assertEqual(page['items'][1]['name'], row['name'])
 
     def test_deterministic_ties_and_folder_scope(self):
         self.seed(52)

@@ -233,6 +233,7 @@ class Scan:
         self.positions = positions
         self.identity = storage.destination_id(root)
         self.stop = threading.Event()
+        self.first_page = threading.Event()
         self.finished = threading.Event()
         self.views = {}
         self.legacy = False
@@ -293,8 +294,8 @@ class Scan:
                     checked=self.checked, expected=self.expected, done=done,
                     more=offset + len(items) < len(rows))
 
-    def ordered(self, directory, indexed, restored):
-        pending = []
+    def ordered(self, directory, indexed, restored, saved):
+        pending, moved = [], {}
         for author, name, sig in directory.candidates(self.check):
             matches = indexed.get((name, sig[2]))
             if restored:
@@ -303,9 +304,16 @@ class Scan:
                     matches = tuple(matches or ()) + (old[1],)
             if matches:
                 pending.append((name, sig, matches, author))
+                # A timestamp change moves the saved file in the next scan.
+                # This updates only its order hint. File access still requires
+                # a verified row and a fresh ID.
+                if saved:
+                    previous = saved.get((author, name))
+                    if previous and previous[1] != -sig[3]:
+                        moved[previous[0]] = -sig[3], author, name
         self.check()
         pending.sort(key=lambda row: (-row[1][3], row[3], row[0]))
-        return pending
+        return pending, moved
 
 
 class Gallery:
@@ -348,8 +356,15 @@ class Gallery:
                 return
             marks = annotations(job.check)
             with closing(Directory(job.root, job.identity)) as directory:
-                pending = job.ordered(directory, indexed, restored)
-                del indexed, restored
+                with self.lock:
+                    job.check()
+                    saved = {key[1:]: (marker, key[0]) for marker, key in job.positions.recent.items()}
+                pending, moved = job.ordered(directory, indexed, restored, saved)
+                del indexed, restored, saved
+                if moved:
+                    with self.lock:
+                        job.check()
+                        job.positions.recent.update(moved)
                 job.expected = len(pending)
                 for name, sig, matches, author in pending:
                     job.check()
@@ -368,6 +383,8 @@ class Gallery:
                             job.check()
                             self.verified[sig] = digest
                             job.rows.append(item)
+                            if len(job.rows) == PAGE_SIZE:
+                                job.first_page.set()
                     except OSError:
                         continue
                     finally:
@@ -389,6 +406,7 @@ class Gallery:
             job.failed = True
         finally:
             with self.lock:
+                job.first_page.set()
                 job.finished.set()
                 self.workers.discard(threading.current_thread())
 
@@ -473,12 +491,12 @@ class Gallery:
             return dict(items=self.scan(root))
         view = data.get('view')
         if op == 'page' and not data.get('offset'):
-            # A small or warm collection can answer on the very first poll.
+            # Wake the first poll when 24 verified rows are available, even
+            # during a long scan. Smaller collections wake it on completion.
             # Wait outside the lock so other tabs can still cancel or search.
             with self.lock:
                 job = self.active_view(root, view)
-            if len(job.rows) < PAGE_SIZE:
-                job.finished.wait(.075)
+            job.first_page.wait(.075)
         with self.lock:
             if op == 'close':
                 self._close(view)

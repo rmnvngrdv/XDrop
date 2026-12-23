@@ -4,7 +4,7 @@
 function pager(prefix, refresh, choices=[6,10,25,50,100], remote=false) {
   const box = $('#'+prefix+'Pager');
   let page=0, size=choices[0], count=0, last='', total=0;
-  let done=true, edited=false, composing=false, waiting=0, actions=0;
+  let done=true, edited=false, composing=false, waiting=0, actions=0, navigating=false;
   const make=(tag,cls) => {
     const node=document.createElement(tag);
     node.className=cls;
@@ -47,6 +47,8 @@ function pager(prefix, refresh, choices=[6,10,25,50,100], remote=false) {
     waiting=0;
     explain();
     field.value=String(page+1);
+    jump.hidden=count<2 && done;
+    if (remote) controls.hidden=jump.hidden;
   }
   async function go(to, focus) {
     const next=Math.max(0, Math.min(to,count-1));
@@ -56,13 +58,13 @@ function pager(prefix, refresh, choices=[6,10,25,50,100], remote=false) {
       const resizing=focus===sizeSelect;
       const limit=resizing ? Number(sizeSelect.value) : size;
       sizeSelect.value=String(size);
-      if (next!==page || resizing) {
+      // Confirming the still-visible page supersedes an earlier slow jump.
+      if (next!==page || resizing || navigating) {
+        navigating=true;
         const ok=await refresh(next*size,limit,resizing);
+        if (request===actions) navigating=false;
         if (!ok || request!==actions || composing || (edited && value!==field.value)) return;
       }
-      restore();
-      if (focus===field) field.select();
-      if (!box.contains(document.activeElement) && document.activeElement!==document.body) return;
     } else if (next!==page || focus===sizeSelect) {
       page=next;
       refresh();
@@ -74,7 +76,9 @@ function pager(prefix, refresh, choices=[6,10,25,50,100], remote=false) {
         else box.scrollIntoView({block:'start'});
       }
     }
-    field.value=String(page+1);
+    restore();
+    if (remote && !box.contains(document.activeElement) && document.activeElement!==document.body) return;
+    if (focus===field) field.select();
     if (focus) (focus.isConnected && !focus.disabled ? focus :
       group.offsetWidth ? group.querySelector('[aria-current]') || field : field).focus({preventScroll:true});
   }
@@ -103,21 +107,17 @@ function pager(prefix, refresh, choices=[6,10,25,50,100], remote=false) {
   submit.onmousedown=e=>e.preventDefault();
   function jumpToPage() {
     if (composing) return;
-    if (remote) {
-      const to=Number(field.value);
-      if (!/^[0-9]+$/.test(field.value) || !Number.isSafeInteger(to) || to<1 || to>count) {
-        waiting=!done && /^[0-9]+$/.test(field.value) && Number.isSafeInteger(to) && to>count ? to : 0;
-        explain(waiting ? t('Страница ещё не проверена. Повторите переход позже.') :
-          t('Введите целый номер страницы от 1 до')+' '+Math.max(1,count)+'.', !waiting);
-        field.focus({preventScroll:true});
-        field.select();
-        return;
-      }
-      return go(to-1,field);
+    const to=Number(field.value);
+    const numeric=/^[0-9]+$/.test(field.value) && Number.isSafeInteger(to) && to>0;
+    if (!numeric || to>count) {
+      waiting=!done && numeric && to>count ? to : 0;
+      explain(waiting ? t('Страница ещё не проверена. Повторите переход позже.') :
+        t('Введите целый номер страницы от 1 до')+' '+Math.max(1,count)+'.', !waiting);
+      field.focus({preventScroll:true});
+      field.select();
+      return;
     }
-    if (/^[0-9]+$/.test(field.value)) go(Number(field.value)-1,field);
-    else field.value=String(page+1);
-    field.select();
+    return go(to-1,field);
   }
   submit.onclick=jumpToPage;
   field.onfocus=()=>field.select();
@@ -130,8 +130,7 @@ function pager(prefix, refresh, choices=[6,10,25,50,100], remote=false) {
       e.preventDefault();
       e.stopPropagation();
       restore();
-      if (remote) field.select();
-      else field.blur();
+      field.select();
     } else if (e.key==='Enter') {
       e.preventDefault();
       jumpToPage();
@@ -216,7 +215,13 @@ function pager(prefix, refresh, choices=[6,10,25,50,100], remote=false) {
     if (atNumber) group.querySelector('[aria-current]')?.focus({preventScroll:true});
   }
   return {
-    reset(){page=0;last='';++actions;restore();},
+    reset(keepPage=false){
+      if (!keepPage) page=0;
+      last='';
+      navigating=false;
+      ++actions;
+      restore();
+    },
     show(data) {
       total=data.total;
       size=data.limit;

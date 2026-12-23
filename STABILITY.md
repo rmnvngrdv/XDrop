@@ -1,5 +1,17 @@
 # XDrop validation notes
 
+## 2.3.0-rc.3 · Verification procedure
+
+Compare this candidate with 2.3.0-rc.1 and 2.2.4 in separate, disposable profiles. Use the same synthetic collection, browser, viewport and FFmpeg setting for all three builds. Rotate build order over three trials per collection. Avoid concurrent browser tests. Retain all trials and record any load conflicts. The older measurements below describe rc.1.
+
+- Measure first layout of 24 verified cards, completion, reopening in the same process, response bytes, peak server RSS, live browser heap and hash counts. A process restart can leave filesystem caches warm. A repeat open of unchanged files should need no extra hashes.
+- Measure search after the 120 ms text debounce and page navigation through layout. Track thumbnail decoding separately. On a long page, only cards near the scrolling grid should start loading images. Close during a pending load and check that all server views are released.
+- Check sizes 24, 48 and 96 on 10,000 and 100,000 files. At 24 per page, jump to page 2,500 of 4,167. Confirm rows 59,977–60,000, then 16 rows on the last page. Repeat after changing a timestamp, removing a file, changing a favorite in another tab and clearing a search.
+- Test the viewer across page boundaries. Verify keyboard focus and player controls, pause after navigation and release on close. Test both with and without FFmpeg.
+- Compare form and button positions before, during and after a notification in all three languages and both themes. Try a short viewport and enlarged text. Keep a second draft open during a running job, then test cancellation, retry and recovery in another tab. Use synthetic data for every operation.
+
+Run the offline suite and package checks on the final source and both extracted packages. Exercise the collection round trip below on a disposable profile. A package extraction or APT simulation does not verify a desktop installation.
+
 ## 2.3.0-rc.1 · Local gallery candidate
 
 On Linux Mint 22.1, compare the 2.2.4 runtime and the candidate on the same generated tree. The table shows medians of three trials per version, alternating the order. Times in milliseconds include the local API and layout of 24 cards in headless Chromium 143. Each trial starts a fresh process with Python 3.12.3 and a fresh browser context. A warm open closes and reopens Gallery in the same process. Filesystem caches may stay warm.

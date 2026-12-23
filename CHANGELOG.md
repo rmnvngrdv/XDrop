@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.3.0-rc.3 · Unreleased
+
+- Show the first page as soon as 24 verified rows are ready. Load thumbnails near the visible grid and stop pending image loads on navigation. Follow a file across pages after its timestamp changes.
+- Keep the latest search when changing pages or page size before a response arrives. Explain invalid page numbers in reports and proxy lists without moving to another page.
+- Keep the animation label together and update help in all three languages. Document draft lifetime, navigation and collection privacy.
+
+## 2.3.0-rc.2 · Unreleased
+
+- Jump to any verified page and choose 24, 48 or 96 files. Restore filters, scroll position and keyboard focus in the current tab. Browse adjacent files across page boundaries and manage favorites from the local viewer.
+- Use the XDrop logo to return home while a download runs. Edit a separate draft without starting it or saving it to disk. Retry failed rows with their original settings and respect a later history opt-out.
+- Keep form controls in place during brief notifications. Pause dismissal while a message has focus, is hovered or is hidden. Keep errors near their fields and unresolved warnings visible.
+
 ## 2.3.0-rc.1 · Unreleased
 
 - Open the gallery during verification. Show progress and serve search results, media types, favorites and exact tags in groups of 24. Reuse verified checksums while the app stays open.
