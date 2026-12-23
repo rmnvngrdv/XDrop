@@ -6,8 +6,27 @@
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self' data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
-<title>XDrop · Media from X. Saved locally.</title>
-<meta name="description" content="Keep photos, videos and GIFs from public posts in your own folders. Paste a link or import a list, then browse your collection offline.">
+<title>XDrop · Download photos, videos and GIFs from X on Linux</title>
+<meta name="description" content="Save media from public X posts on Linux. Download one post or a list, resume a queue and browse your gallery offline. No X account required.">
+<link rel="canonical" href="https://rmnvngrdv.github.io/XDrop/">
+<link rel="alternate" hreflang="en" href="https://rmnvngrdv.github.io/XDrop/">
+<link rel="alternate" hreflang="ru" href="https://rmnvngrdv.github.io/XDrop/ru.html">
+<link rel="alternate" hreflang="zh-CN" href="https://rmnvngrdv.github.io/XDrop/zh.html">
+<link rel="alternate" hreflang="x-default" href="https://rmnvngrdv.github.io/XDrop/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XDrop">
+<meta property="og:url" content="https://rmnvngrdv.github.io/XDrop/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:title" content="XDrop · Download photos, videos and GIFs from X on Linux">
+<meta property="og:description" content="Save media from public X posts on Linux. Download one post or a list, resume a queue and browse your gallery offline. No X account required.">
+<meta property="og:image" content="https://rmnvngrdv.github.io/XDrop/visit/preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="XDrop for Linux. A photo and a filmstrip in a green download folder.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="visit/logo.svg">
 <link rel="stylesheet" href="visit/page.css">
 </head>
@@ -15,13 +34,13 @@
 <div class="top"><span id="light" class="day mark" aria-hidden="true"></span><span id="dark" class="night mark" aria-hidden="true"></span>
 <div class="shell">
 <header>
-<div class="brand"><img alt="" src="visit/logo.svg">XDrop</div>
+<div class="brand"><img alt="" src="visit/logo.svg" width="41" height="41">XDrop</div>
 <div class="tools">
-<nav class="links"><a href="#tour" class="route-auto " >Demo</a>
-<a href="#light-tour" class="route-light " >Demo</a>
-<a href="#dark-tour" class="route-dark " >Demo</a><a href="#install" class="route-auto " >Install</a>
-<a href="#light-install" class="route-light " >Install</a>
-<a href="#dark-install" class="route-dark " >Install</a><a href="https://github.com/rmnvngrdv/XDrop">GitHub ↗︎</a></nav>
+<nav class="links" aria-label="Main navigation"><a href="#tour" class="route-auto">Demo</a>
+<a href="#light-tour" class="route-light">Demo</a>
+<a href="#dark-tour" class="route-dark">Demo</a><a href="#install" class="route-auto">Install</a>
+<a href="#light-install" class="route-light">Install</a>
+<a href="#dark-install" class="route-dark">Install</a><a href="https://github.com/rmnvngrdv/XDrop">GitHub ↗︎</a></nav>
 <nav class="language route-auto" aria-label="Language">
 <a href="index.html" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a>
 <a href="ru.html" lang="ru" hreflang="ru" aria-label="Русский">RU</a>
@@ -59,21 +78,21 @@
 <div class="kicker">Linux &nbsp; / &nbsp; v2.2.4</div>
 <h1>Media from X.<br><em>Saved locally.</em></h1>
 <p>Keep photos, videos and GIFs from public posts in your own folders. Paste a link or import a list, then browse your collection offline.</p>
-<div class="ctas"><a href="#install" class="route-auto cta primary" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Get XDrop</a>
-<a href="#light-install" class="route-light cta primary" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Get XDrop</a>
-<a href="#dark-install" class="route-dark cta primary" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Get XDrop</a><a href="#tour" class="route-auto cta" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg>See it in action</a>
-<a href="#light-tour" class="route-light cta" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg>See it in action</a>
-<a href="#dark-tour" class="route-dark cta" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg>See it in action</a></div>
+<div class="ctas"><a href="#install" class="route-auto cta primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Get XDrop</a>
+<a href="#light-install" class="route-light cta primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Get XDrop</a>
+<a href="#dark-install" class="route-dark cta primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Get XDrop</a><a href="#tour" class="route-auto cta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg>See it in action</a>
+<a href="#light-tour" class="route-light cta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg>See it in action</a>
+<a href="#dark-tour" class="route-dark cta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg>See it in action</a></div>
 <div class="small">Open source · MIT · No XDrop account</div>
 </div>
-<div class="art"><img class="day-image" src="visit/folder.svg" alt="" width="400"><img class="night-image" src="visit/folder-dark.svg" alt="" width="400"></div>
+<div class="art"><img class="day-image" src="visit/folder.svg" alt="" width="400" height="225"><img class="night-image" src="visit/folder-dark.svg" alt="" width="400" height="225"></div>
 </div>
 </div>
 </div>
 <main>
 <section id="tour"><span id="light-tour" class="day mark" aria-hidden="true"></span><span id="dark-tour" class="night mark" aria-hidden="true"></span>
 <div class="shell">
-<h2>From a list to a folder</h2><p class="lead">Choose a step to see XDrop 2.0.0 with sample data. Select the screenshot to zoom.</p>
+<h2>From a list to a folder</h2><p class="lead">Choose a step to see XDrop 2.2.4 with sample data. Select the screenshot to zoom.</p>
 <fieldset class="how"><legend class="visually">Demo</legend>
 <input type="radio" class="step" name="step" id="one" checked>
 <input type="radio" class="step" name="step" id="two">
@@ -83,16 +102,16 @@
 <label for="two"><span class="label"><b>02</b>Pause the queue</span><span>XDrop finishes the current file before pausing. Resume a saved queue even after a restart.</span></label>
 <label for="three"><span class="label"><b>03</b>Check the results</span><span>See what was saved for each post, open the folder or retry only the failed links.</span></label>
 </div>
-<div class="window"><div class="bar">XDrop &nbsp; / &nbsp; 2.0.0</div>
-<figure class="shot"><img class="day-image" src="visit/en1.webp" alt="XDrop · Add your links" width="876"><img class="night-image" src="visit/en1-dark.webp" alt="XDrop · Add your links" width="876"><a href="#view0" class="route-auto " aria-label="Add your links"></a>
-<a href="#light-view0" class="route-light " aria-label="Add your links"></a>
-<a href="#dark-view0" class="route-dark " aria-label="Add your links"></a></figure>
-<figure class="shot"><img class="day-image" src="visit/en2.webp" alt="XDrop · Pause the queue" width="876"><img class="night-image" src="visit/en2-dark.webp" alt="XDrop · Pause the queue" width="876"><a href="#view1" class="route-auto " aria-label="Pause the queue"></a>
-<a href="#light-view1" class="route-light " aria-label="Pause the queue"></a>
-<a href="#dark-view1" class="route-dark " aria-label="Pause the queue"></a></figure>
-<figure class="shot"><img class="day-image" src="visit/en3.webp" alt="XDrop · Check the results" width="876"><img class="night-image" src="visit/en3-dark.webp" alt="XDrop · Check the results" width="876"><a href="#view2" class="route-auto " aria-label="Check the results"></a>
-<a href="#light-view2" class="route-light " aria-label="Check the results"></a>
-<a href="#dark-view2" class="route-dark " aria-label="Check the results"></a></figure>
+<div class="window"><div class="bar">XDrop &nbsp; / &nbsp; 2.2.4</div>
+<figure class="shot"><img class="day-image" src="visit/en1.webp" alt="Four sample links with video, photo and GIF downloads selected." width="876" height="385"><img class="night-image" src="visit/en1-dark.webp" alt="Four sample links with video, photo and GIF downloads selected." width="876" height="385"><a href="#view0" class="route-auto" aria-label="Enlarge screenshot of step 1"></a>
+<a href="#light-view0" class="route-light" aria-label="Enlarge screenshot of step 1"></a>
+<a href="#dark-view0" class="route-dark" aria-label="Enlarge screenshot of step 1"></a></figure>
+<figure class="shot"><img class="day-image" src="visit/en2.webp" alt="The queue is saved and paused after two of four posts, with six files downloaded." width="876" height="448"><img class="night-image" src="visit/en2-dark.webp" alt="The queue is saved and paused after two of four posts, with six files downloaded." width="876" height="448"><a href="#view1" class="route-auto" aria-label="Enlarge screenshot of step 2"></a>
+<a href="#light-view1" class="route-light" aria-label="Enlarge screenshot of step 2"></a>
+<a href="#dark-view1" class="route-dark" aria-label="Enlarge screenshot of step 2"></a></figure>
+<figure class="shot"><img class="day-image" src="visit/en3.webp" alt="All four posts are complete. Twelve files are ready to open in their folder." width="876" height="596"><img class="night-image" src="visit/en3-dark.webp" alt="All four posts are complete. Twelve files are ready to open in their folder." width="876" height="596"><a href="#view2" class="route-auto" aria-label="Enlarge screenshot of step 3"></a>
+<a href="#light-view2" class="route-light" aria-label="Enlarge screenshot of step 3"></a>
+<a href="#dark-view2" class="route-dark" aria-label="Enlarge screenshot of step 3"></a></figure>
 
 </div>
 </fieldset>
@@ -100,39 +119,67 @@
 </section>
 <div class="zoom" id="view0"><span id="light-view0" class="day mark" aria-hidden="true"></span><span id="dark-view0" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close" aria-label="Close">×</a>
 <a href="#light-tour" class="route-light close" aria-label="Close">×</a>
-<a href="#dark-tour" class="route-dark close" aria-label="Close">×</a><div class="big"><img class="day-image" src="visit/en1.webp" alt="XDrop · Add your links" width="876"><img class="night-image" src="visit/en1-dark.webp" alt="XDrop · Add your links" width="876"><a href="#tour" class="route-auto " aria-label="Close" tabindex="-1"></a>
-<a href="#light-tour" class="route-light " aria-label="Close" tabindex="-1"></a>
-<a href="#dark-tour" class="route-dark " aria-label="Close" tabindex="-1"></a></div></div>
+<a href="#dark-tour" class="route-dark close" aria-label="Close">×</a><div class="big"><img class="day-image" src="visit/en1.webp" alt="Four sample links with video, photo and GIF downloads selected." width="876" height="385"><img class="night-image" src="visit/en1-dark.webp" alt="Four sample links with video, photo and GIF downloads selected." width="876" height="385"><a href="#tour" class="route-auto" aria-label="Close" tabindex="-1"></a>
+<a href="#light-tour" class="route-light" aria-label="Close" tabindex="-1"></a>
+<a href="#dark-tour" class="route-dark" aria-label="Close" tabindex="-1"></a></div></div>
 <div class="zoom" id="view1"><span id="light-view1" class="day mark" aria-hidden="true"></span><span id="dark-view1" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close" aria-label="Close">×</a>
 <a href="#light-tour" class="route-light close" aria-label="Close">×</a>
-<a href="#dark-tour" class="route-dark close" aria-label="Close">×</a><div class="big"><img class="day-image" src="visit/en2.webp" alt="XDrop · Pause the queue" width="876"><img class="night-image" src="visit/en2-dark.webp" alt="XDrop · Pause the queue" width="876"><a href="#tour" class="route-auto " aria-label="Close" tabindex="-1"></a>
-<a href="#light-tour" class="route-light " aria-label="Close" tabindex="-1"></a>
-<a href="#dark-tour" class="route-dark " aria-label="Close" tabindex="-1"></a></div></div>
+<a href="#dark-tour" class="route-dark close" aria-label="Close">×</a><div class="big"><img class="day-image" src="visit/en2.webp" alt="The queue is saved and paused after two of four posts, with six files downloaded." width="876" height="448"><img class="night-image" src="visit/en2-dark.webp" alt="The queue is saved and paused after two of four posts, with six files downloaded." width="876" height="448"><a href="#tour" class="route-auto" aria-label="Close" tabindex="-1"></a>
+<a href="#light-tour" class="route-light" aria-label="Close" tabindex="-1"></a>
+<a href="#dark-tour" class="route-dark" aria-label="Close" tabindex="-1"></a></div></div>
 <div class="zoom" id="view2"><span id="light-view2" class="day mark" aria-hidden="true"></span><span id="dark-view2" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close" aria-label="Close">×</a>
 <a href="#light-tour" class="route-light close" aria-label="Close">×</a>
-<a href="#dark-tour" class="route-dark close" aria-label="Close">×</a><div class="big"><img class="day-image" src="visit/en3.webp" alt="XDrop · Check the results" width="876"><img class="night-image" src="visit/en3-dark.webp" alt="XDrop · Check the results" width="876"><a href="#tour" class="route-auto " aria-label="Close" tabindex="-1"></a>
-<a href="#light-tour" class="route-light " aria-label="Close" tabindex="-1"></a>
-<a href="#dark-tour" class="route-dark " aria-label="Close" tabindex="-1"></a></div></div>
+<a href="#dark-tour" class="route-dark close" aria-label="Close">×</a><div class="big"><img class="day-image" src="visit/en3.webp" alt="All four posts are complete. Twelve files are ready to open in their folder." width="876" height="596"><img class="night-image" src="visit/en3-dark.webp" alt="All four posts are complete. Twelve files are ready to open in their folder." width="876" height="596"><a href="#tour" class="route-auto" aria-label="Close" tabindex="-1"></a>
+<a href="#light-tour" class="route-light" aria-label="Close" tabindex="-1"></a>
+<a href="#dark-tour" class="route-dark" aria-label="Close" tabindex="-1"></a></div></div>
 
 <section id="install"><span id="light-install" class="day mark" aria-hidden="true"></span><span id="dark-install" class="night mark" aria-hidden="true"></span>
 <div class="shell">
-<div><h2>Install on Linux</h2><p class="lead">Tested on Linux Mint 22.1. Use the DEB on compatible Debian or Ubuntu systems. For other Linux distributions, try the portable archive.</p><div class="downloads"><a class="cta primary" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.2.4/xdrop-local_2.2.4_all.deb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> DEB · 180 KiB</a><a class="cta" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.2.4/xdrop-2.2.4.tar.gz">Portable · 258 KiB</a></div><p class="small"><a class="foot" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.2.4/SHA256SUMS">Checksums</a> · <a class="foot" href="https://github.com/rmnvngrdv/XDrop/releases/tag/v2.2.4">Release notes ↗︎</a></p></div>
-<div><pre><code>tar -xzf xdrop-2.2.4.tar.gz
+<div><h2>Install on Linux</h2><p class="lead">Tested on Linux Mint 22.1. Open the DEB with the system installer on a compatible Debian or Ubuntu system. For other Linux distributions, try the portable archive.</p>
+<div class="downloads"><a class="cta primary" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.2.4/xdrop-local_2.2.4_all.deb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> DEB · 180 KiB</a>
+<a class="cta" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.2.4/xdrop-2.2.4.tar.gz">Portable · 258 KiB</a></div>
+<p class="small"><a class="foot" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.2.4/SHA256SUMS">Checksums</a> · <a class="foot" href="https://github.com/rmnvngrdv/XDrop/releases/tag/v2.2.4">Release notes ↗︎</a></p></div>
+<div>
+<h3>Run the portable version from the download folder</h3>
+<pre><code>tar -xzf xdrop-2.2.4.tar.gz
 cd xdrop
-sh run.sh</code></pre><p>Python 3.8+ and a browser. Install FFmpeg for GIFs, audio and video thumbnails.</p></div>
+sh run.sh</code></pre>
+<p>Use Python 3.8 or later and a current browser. Install FFmpeg to convert animations to GIF, extract audio or generate video thumbnails.</p>
+</div>
 </div>
 </section>
 <section>
 <div class="shell"><h2>Good to know</h2>
-<details><summary>Where do my files go?</summary><p>By default, XDrop creates a folder inside Downloads. The full path appears below the input. Change it at any time or group new files by author.</p></details>
-<details><summary>What leaves my computer?</summary><p>This page uses no JavaScript, cookies or analytics of its own. GitHub Pages logs IP addresses for security. The installed app runs on localhost. Online lookups send post IDs to FxTwitter or VxTwitter and fetch media from X servers.</p></details>
-<details><summary>Can I use it offline?</summary><p>You can browse previously downloaded files offline. Downloading requires internet access. Private, deleted and login-only posts may be unavailable. History is off by default. Unfinished queues are saved locally unless you clear the checkbox.</p></details>
-<details><summary>How can I keep my theme?</summary><p>Appearance follows your device until you select a theme. Bookmark the current address to keep your choice.</p></details>
+<details>
+  <summary>How do I get started?</summary>
+  <p>XDrop opens in Russian. Click the gear, choose English in the first menu and click “Сохранить”. Paste a public post link and click “Find media”. “Example link” shows a fictional URL without sending a request.</p>
+</details>
+<details>
+  <summary>Where do my files go?</summary>
+  <p>By default, files go into the XDrop folder inside Downloads. The path appears below the input. Choose another location or group files by author.</p>
+</details>
+<details>
+  <summary>Can I use it offline?</summary>
+  <p>Browse your local gallery, search by tag and mark favorites offline. New downloads need an internet connection. Private, deleted and login-only posts may be unavailable.</p>
+</details>
+<details>
+  <summary>What does this site collect?</summary>
+  <p>This site uses no JavaScript, analytics or cookies of its own. Images and fonts load from the same site. GitHub Pages logs visitor IP addresses for security.</p>
+</details>
+<details>
+  <summary>What data does the app send?</summary>
+  <p>The browser interface runs on your computer. When you look up a post, XDrop sends its ID to FxTwitter or VxTwitter. Previews and downloads come from X media servers. These services see the IP address of the connection.</p>
+  <p>History is off by default. XDrop saves an unfinished queue on this computer unless you turn off that option. Connecting to ProxyMania and requesting a Bank of Russia exchange rate are optional. Both use a direct connection.</p>
+</details>
+<details>
+  <summary>How can I keep my theme?</summary>
+  <p>The site follows your device until you select a theme. Bookmark the current address to keep your choice.</p>
+</details>
 </div>
 </section>
 </main>
-<footer class="shell"><span>XDrop · MIT · 2026</span><a href="https://github.com/rmnvngrdv/XDrop">GitHub ↗︎</a><a href="#top" class="route-auto " >Back to top ↑</a>
-<a href="#light" class="route-light " >Back to top ↑</a>
-<a href="#dark" class="route-dark " >Back to top ↑</a></footer>
+<footer class="shell"><span>XDrop · MIT · 2026</span><a href="https://github.com/rmnvngrdv/XDrop">GitHub ↗︎</a><a href="#top" class="route-auto">Back to top ↑</a>
+<a href="#light" class="route-light">Back to top ↑</a>
+<a href="#dark" class="route-dark">Back to top ↑</a></footer>
 </body>
 </html>
