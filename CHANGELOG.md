@@ -3,7 +3,7 @@
 ## 2.3.0-rc.4 · Unreleased
 
 - Insert the example link into the editor and ask before replacing text. Only an explicit search requests the post.
-- Clear lookup errors after seven visible seconds or when the link changes. Keep validation errors and unresolved warnings separate.
+- Clear unavailable-post and missing-media messages after seven visible seconds or when the link changes. Keep validation errors and unresolved warnings separate.
 - Reveal a card’s star on hover or keyboard focus. Keep favorites marked and the viewer action available on touchscreens.
 
 ## 2.3.0-rc.3 · Unreleased

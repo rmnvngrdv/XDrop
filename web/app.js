@@ -198,7 +198,8 @@ input.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.isComposing || input.readOnly) return;
   if (e.ctrlKey || e.metaKey || (!multi && !e.shiftKey)) {
     e.preventDefault();
-    if (!running) form.requestSubmit();
+    // Holding Enter on the example moves focus here before keyup.
+    if (!e.repeat && !running) form.requestSubmit();
   } else {
     manual = true;
     if (!multi) setMode(true);
@@ -260,6 +261,7 @@ form.onsubmit = async ev => {
   looking = true;
   const turn=navigation, revision=editorRevision, link=input.value.trim();
   say();
+  feedback.resolve($('#operationProblem'),'lookupService');
   sync();
   try {
     if (!config.folder) await configure();
@@ -273,7 +275,10 @@ form.onsubmit = async ev => {
     if (stopped || revision!==editorRevision) return;
     if (e.message===t('Вставьте ссылку на пост из X или Twitter, например x.com/user/status/123456.')) {
       fieldProblem(input,'#entryError',t('Проверьте ссылку на пост из X или Twitter.'));
-    } else feedback.show(notice,e.message,'error','lookup');
+    } else if (e.message===t('Пост недоступен. Проверьте ссылку и убедитесь, что пост открывается без входа в X.') ||
+               e.message===t('Пост найден, но в нём нет доступных фото или прямых MP4. Проверьте ссылку на исходный пост.')) {
+      feedback.show(notice,e.message,'error','lookup');
+    } else say(e.message,'error','lookupService');
     if (turn===navigation) input.select();
   } finally { looking = false; sync(); }
 };

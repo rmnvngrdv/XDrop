@@ -178,7 +178,7 @@ Click the **XDrop logo** to return to the editor without interrupting a download
 
 The draft lives only in this tab. Copy it before reloading or closing the tab. A saved queue contains the submitted list only. Retrying failed rows keeps their original output settings and skips completed attachments. If you have turned off history since submitting the list, the retry respects that choice.
 
-Confirmations disappear after four visible seconds, information after five and lookup errors after seven. Editing the link clears the previous lookup error. Hover or focus to pause them. Check the field for input errors. A connectivity warning clears on reconnection. If a transfer loses its status, check its progress before starting anything else.
+Confirmations disappear after four visible seconds and information after five. If a post is unavailable or has no usable media, its message clears after seven visible seconds or when you edit the link. Session, connection and configuration errors have no timer. Hover or focus to pause them. Check the field for input errors. A connectivity warning clears on reconnection. If a transfer loses its status, check its progress before starting anything else.
 
 ## Local proxies
 

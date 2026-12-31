@@ -18,6 +18,7 @@ const feedback = (() => {
     host.hidden=true;
     host.replaceChildren();
     host.classList.remove('bad');
+    if (host===$('#operationProblem')) layoutAlerts();
     if (refocus && item.origin?.isConnected && !item.origin.disabled) {
       item.origin.focus({preventScroll:true});
     }
@@ -40,8 +41,8 @@ const feedback = (() => {
     },Math.max(0,item.left));
   }
   function update() {
-    for (const host of active.keys()) tick(host);
     avoidFocus();
+    for (const host of active.keys()) tick(host);
   }
   function avoidFocus() {
     const bar=$('#alerts');
@@ -53,6 +54,12 @@ const feedback = (() => {
     if (rect.left<bounds.right && rect.right>bounds.left && rect.top<bounds.bottom && rect.bottom>bounds.top) {
       bar.classList.add('atBottom');
     }
+  }
+  // Moving the stack can put a message under or away from a stationary pointer.
+  function layoutAlerts() {
+    avoidFocus();
+    const item=active.get(notice);
+    if (item && item.hover!==hovered(notice)) tick(notice);
   }
   const watch=new MutationObserver(records=>{
     for (const {target} of records) {
@@ -78,9 +85,10 @@ const feedback = (() => {
   document.addEventListener('pointermove',pointerAt,{passive:true});
   document.addEventListener('pointerdown',pointerAt,{passive:true});
   document.addEventListener('pointerleave',()=>pointerAt(null));
-  document.addEventListener('focusin',avoidFocus);
-  window.addEventListener('resize',avoidFocus);
-  window.addEventListener('scroll',avoidFocus,{passive:true});
+  document.addEventListener('focusin',layoutAlerts);
+  window.addEventListener('resize',layoutAlerts);
+  window.addEventListener('scroll',layoutAlerts,{passive:true});
+  $('#alerts').addEventListener('scroll',layoutAlerts,{passive:true});
   for (const host of [notice,$('#operationProblem'),$('#pxMsg'),$('#pmMessage'),$('#historyMessage')]) {
     host.classList.add('message');
     host.addEventListener('focusin',()=>tick(host));
@@ -95,8 +103,8 @@ const feedback = (() => {
     if (old && old.key===key && old.kind===kind && old.text===text) return;
     const origin=host.contains(document.activeElement) ? old?.origin : document.activeElement;
     clear(host);
-    // Lookup failures are temporary. Keep the separate operation and warning regions persistent.
-    const duration=host===notice && kind==='error' ? 7000 : durations[kind] || 0;
+    const postError=host===notice && key==='lookup' && kind==='error';
+    const duration=postError ? 7000 : durations[kind] || 0;
     const item={key,text,kind,origin,duration,left:duration,timer:0,hover:false};
     active.set(host,item);
     const error=kind==='error';
@@ -113,15 +121,15 @@ const feedback = (() => {
       host.append(close);
     }
     host.hidden=false;
+    layoutAlerts();
     tick(host);
-    avoidFocus();
   }
   function warning(id,text='') {
     const host=$(id);
     if (host.textContent===text) return;
     host.textContent=text;
     host.hidden=!text;
-    avoidFocus();
+    layoutAlerts();
   }
   function resolve(host,key) {
     if (active.get(host)?.key===key) clear(host);
