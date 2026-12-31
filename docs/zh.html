@@ -34,7 +34,9 @@
 <div class="top"><span id="light" class="day mark" aria-hidden="true"></span><span id="dark" class="night mark" aria-hidden="true"></span>
 <div class="shell">
 <header>
-<div class="brand"><img alt="" src="visit/logo.svg" width="41" height="41">XDrop</div>
+<a class="brand route-auto" href="#top" aria-label="XDrop · 返回顶部"><img alt="" src="visit/logo.svg" width="41" height="41">XDrop</a>
+<a class="brand route-light" href="#light" aria-label="XDrop · 返回顶部"><img alt="" src="visit/logo.svg" width="41" height="41">XDrop</a>
+<a class="brand route-dark" href="#dark" aria-label="XDrop · 返回顶部"><img alt="" src="visit/logo.svg" width="41" height="41">XDrop</a>
 <div class="tools">
 <nav class="links" aria-label="主导航"><a href="#tour" class="route-auto">演示</a>
 <a href="#light-tour" class="route-light">演示</a>
@@ -75,7 +77,7 @@
 </header>
 <div class="hero">
 <div class="intro">
-<div class="kicker">Linux &nbsp; / &nbsp; v2.2.4</div>
+<div class="kicker">Linux &nbsp; / &nbsp; v2.3.0</div>
 <h1>来自 X 的媒体。<br><em>保存在本机。</em></h1>
 <p>将公开帖子的照片、视频和 GIF 保存到自己的文件夹中。粘贴链接或导入列表，随后即可离线浏览。</p>
 <div class="ctas"><a href="#install" class="route-auto cta primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载 XDrop</a>
@@ -92,17 +94,19 @@
 <main>
 <section id="tour"><span id="light-tour" class="day mark" aria-hidden="true"></span><span id="dark-tour" class="night mark" aria-hidden="true"></span>
 <div class="shell">
-<h2>从链接列表到本地文件夹</h2><p class="lead">选择步骤，查看使用示例数据的 XDrop 2.2.4 界面。点击截图可放大。</p>
+<h2>从链接列表到本地文件夹</h2><p class="lead">通过示例数据了解 XDrop 的使用方法。选择步骤，点击截图即可放大。</p>
 <fieldset class="how"><legend class="visually">演示</legend>
 <input type="radio" class="step" name="step" id="one" checked>
 <input type="radio" class="step" name="step" id="two">
 <input type="radio" class="step" name="step" id="three">
+<input type="radio" class="step" name="step" id="four">
 
 <div class="choices"><label for="one"><span class="label"><b>01</b>添加链接</span><span>每行粘贴一个链接，或导入 TXT 文件。选择照片、视频、GIF 或全部类型。</span></label>
 <label for="two"><span class="label"><b>02</b>暂停队列</span><span>XDrop 将在当前文件下载完毕后暂停。重启后仍可继续已保存的队列。</span></label>
 <label for="three"><span class="label"><b>03</b>检查结果</span><span>查看每个帖子的下载结果，打开文件夹或仅重试失败的链接。</span></label>
+<label for="four"><span class="label"><b>04</b>浏览图库</span><span>跳转到指定页面，打开文件并添加到收藏。导出媒体库即可迁移标签。</span></label>
 </div>
-<div class="window"><div class="bar">XDrop &nbsp; / &nbsp; 2.2.4</div>
+<div class="window"><div class="bar">XDrop &nbsp; / &nbsp; 2.3.0</div>
 <figure class="shot"><img class="day-image" src="visit/zh-CN1.webp" alt="列表中有四条示例链接，已选择下载视频、照片和 GIF。" width="876" height="385"><img class="night-image" src="visit/zh-CN1-dark.webp" alt="列表中有四条示例链接，已选择下载视频、照片和 GIF。" width="876" height="385"><a href="#view0" class="route-auto" aria-label="放大步骤截图 1"></a>
 <a href="#light-view0" class="route-light" aria-label="放大步骤截图 1"></a>
 <a href="#dark-view0" class="route-dark" aria-label="放大步骤截图 1"></a></figure>
@@ -112,36 +116,45 @@
 <figure class="shot"><img class="day-image" src="visit/zh-CN3.webp" alt="四条帖子均已处理完毕。点击“打开文件夹”即可查看十二个文件。" width="876" height="596"><img class="night-image" src="visit/zh-CN3-dark.webp" alt="四条帖子均已处理完毕。点击“打开文件夹”即可查看十二个文件。" width="876" height="596"><a href="#view2" class="route-auto" aria-label="放大步骤截图 3"></a>
 <a href="#light-view2" class="route-light" aria-label="放大步骤截图 3"></a>
 <a href="#dark-view2" class="route-dark" aria-label="放大步骤截图 3"></a></figure>
+<figure class="shot"><img class="day-image" src="visit/zh-CN4.webp" alt="图库已跳到第 2500 页，共 4167 页。当前显示 100000 个文件中的第 59977 至 60000 个，可搜索或收藏文件。" width="1120" height="790"><img class="night-image" src="visit/zh-CN4-dark.webp" alt="图库已跳到第 2500 页，共 4167 页。当前显示 100000 个文件中的第 59977 至 60000 个，可搜索或收藏文件。" width="1120" height="790"><a href="#view3" class="route-auto" aria-label="放大步骤截图 4"></a>
+<a href="#light-view3" class="route-light" aria-label="放大步骤截图 4"></a>
+<a href="#dark-view3" class="route-dark" aria-label="放大步骤截图 4"></a></figure>
 
 </div>
 </fieldset>
 </div>
 </section>
-<div class="zoom" id="view0"><span id="light-view0" class="day mark" aria-hidden="true"></span><span id="dark-view0" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close" aria-label="关闭">×</a>
-<a href="#light-tour" class="route-light close" aria-label="关闭">×</a>
-<a href="#dark-tour" class="route-dark close" aria-label="关闭">×</a><div class="big"><img class="day-image" src="visit/zh-CN1.webp" alt="列表中有四条示例链接，已选择下载视频、照片和 GIF。" width="876" height="385"><img class="night-image" src="visit/zh-CN1-dark.webp" alt="列表中有四条示例链接，已选择下载视频、照片和 GIF。" width="876" height="385"><a href="#tour" class="route-auto" aria-label="关闭" tabindex="-1"></a>
+<div class="zoom" id="view0"><span id="light-view0" class="day mark" aria-hidden="true"></span><span id="dark-view0" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close">关闭<span aria-hidden="true">×</span></a>
+<a href="#light-tour" class="route-light close">关闭<span aria-hidden="true">×</span></a>
+<a href="#dark-tour" class="route-dark close">关闭<span aria-hidden="true">×</span></a><div class="big"><img class="day-image" src="visit/zh-CN1.webp" alt="列表中有四条示例链接，已选择下载视频、照片和 GIF。" width="876" height="385"><img class="night-image" src="visit/zh-CN1-dark.webp" alt="列表中有四条示例链接，已选择下载视频、照片和 GIF。" width="876" height="385"><a href="#tour" class="route-auto" aria-label="关闭" tabindex="-1"></a>
 <a href="#light-tour" class="route-light" aria-label="关闭" tabindex="-1"></a>
 <a href="#dark-tour" class="route-dark" aria-label="关闭" tabindex="-1"></a></div></div>
-<div class="zoom" id="view1"><span id="light-view1" class="day mark" aria-hidden="true"></span><span id="dark-view1" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close" aria-label="关闭">×</a>
-<a href="#light-tour" class="route-light close" aria-label="关闭">×</a>
-<a href="#dark-tour" class="route-dark close" aria-label="关闭">×</a><div class="big"><img class="day-image" src="visit/zh-CN2.webp" alt="队列已保存并暂停。四条帖子中已处理两条，已下载六个文件。" width="876" height="448"><img class="night-image" src="visit/zh-CN2-dark.webp" alt="队列已保存并暂停。四条帖子中已处理两条，已下载六个文件。" width="876" height="448"><a href="#tour" class="route-auto" aria-label="关闭" tabindex="-1"></a>
+<div class="zoom" id="view1"><span id="light-view1" class="day mark" aria-hidden="true"></span><span id="dark-view1" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close">关闭<span aria-hidden="true">×</span></a>
+<a href="#light-tour" class="route-light close">关闭<span aria-hidden="true">×</span></a>
+<a href="#dark-tour" class="route-dark close">关闭<span aria-hidden="true">×</span></a><div class="big"><img class="day-image" src="visit/zh-CN2.webp" alt="队列已保存并暂停。四条帖子中已处理两条，已下载六个文件。" width="876" height="448"><img class="night-image" src="visit/zh-CN2-dark.webp" alt="队列已保存并暂停。四条帖子中已处理两条，已下载六个文件。" width="876" height="448"><a href="#tour" class="route-auto" aria-label="关闭" tabindex="-1"></a>
 <a href="#light-tour" class="route-light" aria-label="关闭" tabindex="-1"></a>
 <a href="#dark-tour" class="route-dark" aria-label="关闭" tabindex="-1"></a></div></div>
-<div class="zoom" id="view2"><span id="light-view2" class="day mark" aria-hidden="true"></span><span id="dark-view2" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close" aria-label="关闭">×</a>
-<a href="#light-tour" class="route-light close" aria-label="关闭">×</a>
-<a href="#dark-tour" class="route-dark close" aria-label="关闭">×</a><div class="big"><img class="day-image" src="visit/zh-CN3.webp" alt="四条帖子均已处理完毕。点击“打开文件夹”即可查看十二个文件。" width="876" height="596"><img class="night-image" src="visit/zh-CN3-dark.webp" alt="四条帖子均已处理完毕。点击“打开文件夹”即可查看十二个文件。" width="876" height="596"><a href="#tour" class="route-auto" aria-label="关闭" tabindex="-1"></a>
+<div class="zoom" id="view2"><span id="light-view2" class="day mark" aria-hidden="true"></span><span id="dark-view2" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close">关闭<span aria-hidden="true">×</span></a>
+<a href="#light-tour" class="route-light close">关闭<span aria-hidden="true">×</span></a>
+<a href="#dark-tour" class="route-dark close">关闭<span aria-hidden="true">×</span></a><div class="big"><img class="day-image" src="visit/zh-CN3.webp" alt="四条帖子均已处理完毕。点击“打开文件夹”即可查看十二个文件。" width="876" height="596"><img class="night-image" src="visit/zh-CN3-dark.webp" alt="四条帖子均已处理完毕。点击“打开文件夹”即可查看十二个文件。" width="876" height="596"><a href="#tour" class="route-auto" aria-label="关闭" tabindex="-1"></a>
+<a href="#light-tour" class="route-light" aria-label="关闭" tabindex="-1"></a>
+<a href="#dark-tour" class="route-dark" aria-label="关闭" tabindex="-1"></a></div></div>
+
+<div class="zoom" id="view3"><span id="light-view3" class="day mark" aria-hidden="true"></span><span id="dark-view3" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close">关闭<span aria-hidden="true">×</span></a>
+<a href="#light-tour" class="route-light close">关闭<span aria-hidden="true">×</span></a>
+<a href="#dark-tour" class="route-dark close">关闭<span aria-hidden="true">×</span></a><div class="big"><img class="day-image" src="visit/zh-CN4.webp" alt="图库已跳到第 2500 页，共 4167 页。当前显示 100000 个文件中的第 59977 至 60000 个，可搜索或收藏文件。" width="1120" height="790"><img class="night-image" src="visit/zh-CN4-dark.webp" alt="图库已跳到第 2500 页，共 4167 页。当前显示 100000 个文件中的第 59977 至 60000 个，可搜索或收藏文件。" width="1120" height="790"><a href="#tour" class="route-auto" aria-label="关闭" tabindex="-1"></a>
 <a href="#light-tour" class="route-light" aria-label="关闭" tabindex="-1"></a>
 <a href="#dark-tour" class="route-dark" aria-label="关闭" tabindex="-1"></a></div></div>
 
 <section id="install"><span id="light-install" class="day mark" aria-hidden="true"></span><span id="dark-install" class="night mark" aria-hidden="true"></span>
 <div class="shell">
 <div><h2>在 Linux 上安装</h2><p class="lead">已在 Linux Mint 22.1 上测试。在兼容的 Debian 或 Ubuntu 系统上，可用系统安装程序打开 DEB 软件包。其他 Linux 发行版可尝试便携版。</p>
-<div class="downloads"><a class="cta primary" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.2.4/xdrop-local_2.2.4_all.deb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> DEB · 180 KiB</a>
-<a class="cta" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.2.4/xdrop-2.2.4.tar.gz">便携版 · 258 KiB</a></div>
-<p class="small"><a class="foot" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.2.4/SHA256SUMS">校验和</a> · <a class="foot" href="https://github.com/rmnvngrdv/XDrop/releases/tag/v2.2.4">发行说明 ↗︎</a></p></div>
+<div class="downloads"><a class="cta primary" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.3.0/xdrop-local_2.3.0_all.deb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> DEB · 209 KiB</a>
+<a class="cta" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.3.0/xdrop-2.3.0.tar.gz">便携版 · 305 KiB</a></div>
+<p class="small"><a class="foot" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.3.0/SHA256SUMS">校验和</a> · <a class="foot" href="https://github.com/rmnvngrdv/XDrop/releases/tag/v2.3.0">发行说明 ↗︎</a></p></div>
 <div>
 <h3>在下载目录中运行以下命令启动便携版</h3>
-<pre><code>tar -xzf xdrop-2.2.4.tar.gz
+<pre><code>tar -xzf xdrop-2.3.0.tar.gz
 cd xdrop
 sh run.sh</code></pre>
 <p>需要 Python 3.8 或更高版本和现代浏览器。将动画转换为 GIF、提取音频和生成视频缩略图需要 FFmpeg。</p>
@@ -152,7 +165,7 @@ sh run.sh</code></pre>
 <div class="shell"><h2>常见问题</h2>
 <details>
   <summary>如何开始使用？</summary>
-  <p>XDrop 默认使用俄语。点击齿轮图标，在第一个下拉框中选择“简体中文”，然后点击“Сохранить”保存。粘贴公开帖子链接并点击“查找媒体”。点击“链接示例”可查看虚构的示例地址，不会发起网络请求。</p>
+  <p>XDrop 默认使用俄语。点击齿轮图标，在第一个下拉框中选择“简体中文”，然后点击“Сохранить”保存。粘贴公开帖子链接并点击“查找媒体”。点击“链接示例”可填入真实帖子的链接。替换已有内容前，XDrop 会先询问。只有点击“查找媒体”或按 Enter 键后才会开始查找。</p>
 </details>
 <details>
   <summary>下载的文件在哪里？</summary>
@@ -161,6 +174,18 @@ sh run.sh</code></pre>
 <details>
   <summary>能否离线使用？</summary>
   <p>可离线浏览本地图库、按标签搜索或将文件加入收藏。下载新文件需要联网。私密、已删除或需登录的帖子可能无法下载。</p>
+</details>
+<details>
+  <summary>如何跳转到图库中的指定页面？</summary>
+  <p>可选择每页显示 24、48 或 96 个文件。输入页码后按 Enter 键。检查期间也可以浏览已验证的文件。</p>
+</details>
+<details>
+  <summary>下载时可以准备下一个列表吗？</summary>
+  <p>点击 XDrop 标志可返回主页，当前下载会继续进行。新列表仅作为草稿保留在当前标签页中，需手动启动。刷新页面会丢失草稿。</p>
+</details>
+<details>
+  <summary>导出的媒体库包含哪些信息？</summary>
+  <p>XDrop 会导出所有已验证文件的元数据，包括被筛选条件隐藏的文件。JSON 文件以明文保存标签、收藏状态、文件大小、校验值和文件标识符。请妥善保管，并单独复制媒体文件。</p>
 </details>
 <details>
   <summary>网站会收集哪些数据？</summary>
