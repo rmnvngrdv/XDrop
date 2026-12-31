@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.3.0 · 2026-12-31
+
+### Gallery and collections
+
+- Open the gallery as soon as the first verified files are ready. Browse pages of 24, 48 or 96 files, jump to a page number and return to your position and filters in the same tab.
+- Move between files across pages with the arrow keys. Unmarked stars appear on hover or keyboard focus. Favorites stay marked. On a touchscreen, open a file to change its star.
+- Export the entire verified collection, including items hidden by filters. Copy media separately. Preview matches and confirm the import to merge tags and favorites. Ambiguous matches are skipped.
+- Keep the JSON private. It contains readable tags, checksums and path fingerprints. It excludes media, history, credentials and the download queue. Importing does not replace the duplicate index.
+
+### Links, drafts and feedback
+
+- Use the XDrop logo to return home during a download. Prepare a separate draft and start it manually. Reloading the tab discards that draft.
+- Insert a real example link without contacting a provider. Confirm before replacing text. A separate search action starts the lookup.
+- Keep controls in place while notifications appear. Unavailable-post and missing-media messages clear after seven visible seconds or when the link changes. Unresolved warnings stay visible.
+- Keep the current queue, preferences, history and download index when upgrading from 2.2.4. No profile migration is required.
+
 ## 2.2.4 · 2026-12-22
 
 Public Git history starts with this release. The application and browser interface match 2.2.4-rc.1 apart from the version string.

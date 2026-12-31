@@ -17,6 +17,7 @@
 644 app.py
 644 batch.py
 644 checkpoint.py
+644 collection.py
 644 gallery.py
 644 media.py
 644 naming.py
@@ -36,6 +37,7 @@
 644 tests/test_checkpoint.py
 644 tests/test_filters.py
 644 tests/test_gallery.py
+644 tests/test_library.py
 644 tests/test_naming.py
 644 tests/test_preferences.py
 644 tests/test_proxymania.py
@@ -53,6 +55,9 @@
 644 web/Manrope.ttf
 644 web/OFL.txt
 644 web/app.js
+644 web/collection.js
+644 web/editor.js
+644 web/feedback.js
 644 web/folder.svg
 644 web/gallery.js
 644 web/history.js
@@ -68,6 +73,7 @@
 644 web/start.js
 644 web/style.css
 644 web/transfers.js
+644 web/viewer.js
 755 build.sh
 755 packaging/check.sh
 755 packaging/xdrop-local

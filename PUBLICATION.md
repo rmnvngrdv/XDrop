@@ -5,7 +5,7 @@ A release in a private repository and a change of repository visibility are sepa
 ## Review what people will see
 
 1. List all branches, tags and reachable objects. Review historical file names, deleted files, commit messages, author and committer fields, taggers and signatures. Check email addresses locally. A new Git identity affects future commits only. A mailmap changes presentation, while original objects remain accessible.
-2. Review public-facing examples, artwork, screen captures and metadata. Use invented data. Check notices, source provenance and contributor permissions. Review issue and pull request history, attachments, forks, wikis, Pages, releases, drafts, caches, artifacts and Actions logs separately.
+2. Review public-facing examples, artwork, screen captures and metadata. Use invented data for demonstrations and captures. The only approved public post address is the built-in example button value. Recheck that choice if it changes. Check notices, source provenance and contributor permissions. Review issue and pull request history, attachments, forks, wikis, Pages, releases, drafts, caches, artifacts and Actions logs separately.
 3. Check every release attachment against its reviewed tag. Rebuild packages from a clean checkout and keep checksums with each release. Review older drafts separately. Preserve private backups of historical binaries before removing any draft.
 4. If a secret ever appeared in Git or a log, revoke or rotate it first. Coordinate remediation privately. Never paste the value in an issue, report or workflow.
 

@@ -9,12 +9,16 @@
   <link rel="stylesheet" href="/style.css">
   <script defer src="/locales.js"></script>
   <script defer src="/app.js"></script>
+  <script defer src="/feedback.js"></script>
+  <script defer src="/editor.js"></script>
   <script defer src="/pager.js"></script>
   <script defer src="/queue.js"></script>
   <script defer src="/transfers.js"></script>
   <script defer src="/settings.js"></script>
   <script defer src="/history.js"></script>
   <script defer src="/gallery.js"></script>
+  <script defer src="/viewer.js"></script>
+  <script defer src="/collection.js"></script>
   <script defer src="/proxies.js"></script>
   <script defer src="/money.js"></script>
   <script defer src="/proxymania.js"></script>
@@ -57,7 +61,7 @@
   <symbol id="pxTest" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
 </svg>
 <header>
-  <div class="brand"><img src="/logo.svg" alt="" width="39" height="39">XDrop</div>
+  <button class="brand" id="homeBtn" type="button" aria-label="XDrop · На главную" title="На главную"><img src="/logo.svg" alt="" width="39" height="39">XDrop</button>
   <nav aria-label="Приложение">
     <button class="plain folderBtn" title="Открыть папку загрузок" aria-label="Открыть папку загрузок"><svg><use href="#folder"/></svg><span>Папка загрузок</span></button>
     <button class="plain" id="galleryBtn" title="Галерея" aria-label="Галерея"><svg><use href="#grid"/></svg><span>Галерея</span></button>
@@ -70,7 +74,18 @@
     <button class="plain icon" id="quit" aria-label="Выключить XDrop" title="Выключить XDrop"><svg><use href="#power"/></svg></button>
   </nav>
 </header>
+<div id="alerts">
+  <p id="connectionWarning" role="alert" hidden></p>
+  <p id="queueWarning" role="alert" hidden></p>
+  <div id="operationProblem" hidden></div>
+  <div id="notice" hidden></div>
+</div>
 <main>
+  <section id="endScreen" role="status" tabindex="-1" hidden>
+    <h2>XDrop выключен</h2>
+    <p>Теперь вкладку можно закрыть.</p>
+    <label hidden>Несохранённый черновик<textarea id="remainingDraft" rows="5" readonly spellcheck="false"></textarea></label>
+  </section>
   <section id="home">
     <img class="illustration" src="/folder.svg" alt="">
     <h1 id="pageTitle">Скачать медиа из X</h1>
@@ -82,6 +97,13 @@
     <div><button class="primary" id="restoreQueue">Продолжить</button>
     <button class="plain" id="discardQueue">Удалить очередь</button></div>
   </section>
+  <section id="workLinks" aria-label="Загрузки и результаты" hidden>
+    <span id="jobBrief" role="status"></span>
+    <button class="plain" id="returnEditor" hidden><svg><use href="#arrow"/></svg>К вводу ссылок</button>
+    <button class="plain" id="returnResults" hidden>К результатам</button>
+    <button class="plain" id="returnReport" hidden>К отчёту</button>
+  </section>
+  <p id="draftHint" hidden></p>
   <form id="form" autocomplete="off">
     <div id="entry">
       <svg class="linkIcon"><use href="#link"/></svg>
@@ -105,6 +127,9 @@
     </div>
     <button class="primary" type="submit" id="submit"><svg><use href="#find"/></svg><span>Найти медиа</span></button>
   </form>
+  <div id="entryHint">
+    <p id="entryError" role="alert" hidden></p>
+  </div>
   <div id="destination" hidden>
     <button class="plain folderBtn" id="openDestination" title="Открыть папку загрузок">
       <svg><use href="#folder"/></svg><span>Сохранять в</span><b id="destinationPath"></b>
@@ -112,16 +137,11 @@
     <button class="plain" id="changeFolder" aria-label="Изменить папку сохранения">Изменить</button>
   </div>
   <button class="plain" id="sortNote" hidden>По папкам авторов</button>
-  <p id="notice" role="alert" hidden></p>
   <div id="shortcuts">
     <input type="file" id="listFile" accept=".txt,text/plain" hidden>
     <button class="plain" id="importTxt"><svg><use href="#mediaFile"/></svg>Импорт TXT</button>
     <button class="plain" id="mode"><svg><use href="#list"/></svg><span>Несколько ссылок</span></button>
-    <button class="plain" id="demo" aria-controls="sampleLink" aria-expanded="false"><svg><use href="#example"/></svg>Пример ссылки</button>
-  </div>
-  <div id="sampleLink" hidden>
-    <code dir="ltr">https://x.com/Example/status/123456</code>
-    <span>Это пример. Вставьте ссылку на открытый пост из X в поле выше.</span>
+    <button class="plain" id="demo" type="button" aria-controls="url" value="https://x.com/Playback_HQ/status/2134404335715188963"><svg><use href="#example"/></svg><span>Пример ссылки</span></button>
   </div>
   <section id="queue" aria-label="Массовая загрузка" hidden>
     <div class="queueCard">
@@ -134,6 +154,7 @@
       <p id="summary" role="status"></p>
       <progress id="queueProgress" aria-label="Ход загрузки списка"></progress>
       <p id="current"></p>
+      <button class="plain" id="resumeStatus" hidden>Проверить состояние</button>
       <p id="reportFolder" hidden></p>
       <div id="retryActions" hidden>
         <button class="primary" id="retryBatch"><svg><use href="#retryIcon"/></svg><span>Повторить ошибки</span></button>
@@ -182,15 +203,55 @@
 </template>
 <dialog id="galleryDialog" aria-labelledby="galleryTitle">
   <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
-  <div class="galleryHeading"><h2 id="galleryTitle">Галерея</h2><span id="totalLocal"></span><button class="plain" id="refreshMedia"><svg><use href="#retryIcon"/></svg>Обновить</button></div>
+  <div class="galleryHeading">
+    <h2 id="galleryTitle">Галерея</h2><span id="totalLocal"></span>
+    <button class="plain" id="galleryMenu" aria-expanded="false" aria-controls="galleryActions" title="Действия с коллекцией" aria-label="Действия с коллекцией">•••</button>
+    <div class="collectionTools" id="galleryActions">
+      <button class="plain" id="galleryReset"><svg><use href="#close"/></svg>Сбросить вид</button>
+      <button class="plain" id="exportCollection" disabled><svg><use href="#down"/></svg>Экспорт коллекции</button>
+      <button class="plain" id="importCollection" disabled><svg><use href="#up"/></svg>Импорт коллекции</button>
+    </div>
+    <button class="plain" id="refreshMedia" title="Обновить" aria-label="Обновить"><svg><use href="#retryIcon"/></svg><span>Обновить</span></button>
+  </div>
+  <div id="galleryScan" role="status" hidden><progress aria-label="Проверка файлов"></progress><span></span></div>
   <div class="galleryTools">
-    <div class="pathEntry"><svg><use href="#find"/></svg><input type="search" id="galleryQuery" aria-label="Поиск по галерее" placeholder="Имя файла, автор или тег" autocomplete="off"></div>
+    <div class="pathEntry"><svg><use href="#find"/></svg><input type="search" id="galleryQuery" aria-label="Поиск по галерее" placeholder="Имя файла, автор или тег" autocomplete="off" maxlength="256"></div>
     <button class="plain" id="starsOnly" aria-pressed="false"><svg><use href="#star"/></svg>Избранное</button>
     <label class="choice"><select id="galleryType" aria-label="Тип медиа"><option value="">Все форматы</option><option value="photo">Фото</option><option value="video">Видео</option><option value="gif">GIF</option><option value="audio">MP3</option></select><svg><use href="#chevron"/></svg></label>
   </div>
-  <p id="galleryProblem" class="problem" hidden></p>
-  <div id="mediaGrid" aria-live="polite"></div>
-  <button class="soft" id="galleryMore" hidden>Показать ещё</button>
+  <div id="galleryFeedback">
+    <p id="galleryProblem" class="problem" role="alert" hidden></p>
+    <button class="plain" id="galleryRetry" hidden>Попробовать снова</button>
+    <button class="plain" id="galleryFolder" hidden>Изменить папку сохранения</button>
+  </div>
+  <div id="mediaGrid" role="region" aria-labelledby="galleryTitle" tabindex="-1"></div>
+  <div class="pager" id="galleryPager" hidden></div>
+</dialog>
+<dialog id="collectionDialog" aria-labelledby="collectionTitle" aria-describedby="collectionHint">
+  <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+  <h2 id="collectionTitle"></h2>
+  <div id="collectionHint">
+    <b id="exportTotal"></b>
+    <p id="exportHint">В JSON войдут все проверенные файлы галереи, включая скрытые фильтрами. Скопируйте сами медиафайлы отдельно.</p>
+    <p id="importHint">Скопируйте медиафайлы в папку загрузок XDrop, затем выберите JSON. Проверьте совпадения перед импортом.</p>
+  </div>
+  <p id="collectionPrivacy">JSON содержит контрольные суммы, теги и избранное без шифрования. Имена файлов и пути скрыты. Храните файл в надёжном месте.</p>
+  <input id="collectionInput" type="file" accept=".json,application/json" aria-label="Файл коллекции" hidden>
+  <p id="collectionStatus" role="status"></p>
+  <progress id="collectionMeter" aria-label="Перенос коллекции" hidden></progress>
+  <dl id="collectionStats" hidden>
+    <div><dt>Совпадения</dt><dd id="colMatched"></dd></div>
+    <div><dt>Не найдены</dt><dd id="colMissing"></dd></div>
+    <div><dt>Неоднозначные совпадения</dt><dd id="colAmbiguous"></dd></div>
+    <div><dt>Изменения отметок</dt><dd id="colChanges"></dd></div>
+    <div><dt>Превышен лимит тегов</dt><dd id="colConflicts"></dd></div>
+  </dl>
+  <p id="collectionMerge" hidden>Теги и избранное объединяются. При превышении лимита в 12 тегов местные отметки сохраняются без изменений.</p>
+  <p id="collectionError" role="alert" hidden></p>
+  <div class="end">
+    <button class="plain" id="collectionCancel">Отмена</button>
+    <button class="primary" id="collectionConfirm"></button>
+  </div>
 </dialog>
 <dialog id="tagDialog" aria-labelledby="tagTitle">
   <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
@@ -204,6 +265,7 @@
 <dialog id="settingsDialog" aria-labelledby="settingsTitle">
   <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
   <h2 id="settingsTitle">Настройки</h2>
+  <div class="dialogBody">
   <div class="settingRow">
     <label for="language">Язык интерфейса</label>
     <label class="choice"><select id="language">
@@ -226,6 +288,7 @@
   </div>
   <div id="customName" hidden>
     <div class="pathEntry"><input id="pattern" maxlength="100" spellcheck="false" aria-label="Шаблон имени"></div>
+    <p id="patternError" class="problem" role="alert" hidden></p>
     <div id="tokens"></div>
   </div>
   <div id="folderExample"><svg><use href="#folder"/></svg><div><small id="examplePath"></small><b id="namePreview" aria-live="polite"></b></div></div>
@@ -239,6 +302,7 @@
     <label class="choice"><select id="days"><option value="30">30 дней</option><option value="0">До очистки</option></select><svg><use href="#chevron"/></svg></label>
   </div>
   <p id="retentionHelp" hidden>При сохранении записи старше 30 дней будут удалены.</p>
+  </div>
   <p id="settingsError" class="problem" role="alert" hidden></p>
   <div class="end"><button class="plain" id="cancelSettings">Отмена</button><button class="primary" id="applySettings">Сохранить</button></div>
 </dialog>
@@ -248,11 +312,13 @@
   <div id="historyInfo"><span id="historyMode"></span><button class="plain" id="configureHistory">Настройки</button></div>
   <div class="pathEntry"><svg><use href="#find"/></svg><input type="search" id="historyQuery" placeholder="Автор, имя файла или номер поста" aria-label="Поиск по истории" autocomplete="off" maxlength="256" spellcheck="false"></div>
   <p id="historyError" class="problem" role="alert" hidden></p>
+  <div class="messageSlot"><div id="historyMessage" hidden></div></div>
   <div id="entries" aria-live="polite"></div>
   <div id="historyFoot">
     <button class="plain" id="clearHistory"><svg><use href="#bin"/></svg>Очистить историю</button>
     <button class="plain" id="exportCsv"><svg><use href="#down"/></svg>Экспорт CSV</button>
     <button class="soft" id="moreHistory" hidden>Показать ещё</button>
+    <button class="soft" id="retryHistory" hidden>Попробовать снова</button>
   </div>
 </dialog>
 <dialog id="confirmDialog" aria-labelledby="confirmTitle">
@@ -271,8 +337,13 @@
   <p>«Повторить ошибки» повторно обрабатывает только строки с ошибками. «Исправить ссылки» оставляет их в редакторе. Успешные вложения при повторе пропускаются.</p>
   <p>При временном сбое сети XDrop делает до двух повторных попыток. Ожидание можно прервать кнопкой остановки.</p>
   <p>Импорт TXT добавляет ссылки из файла UTF-8. Выберите типы медиа. Пауза срабатывает между файлами. Если сохранение очереди включено, незавершённый список останется на диске до продолжения или удаления.</p>
+  <p>Во время загрузки нажмите на логотип XDrop, чтобы подготовить следующий список. Загрузка продолжится. Черновик хранится только в этой вкладке и исчезнет при перезагрузке. Запустите его вручную, когда завершится текущая задача.</p>
   <h3>Галерея</h3>
-  <p>Звезда добавляет файл в избранное. Нажмите на ярлык, чтобы изменить теги, или на сам тег, чтобы найти совпадения. Галерея работает и без истории.</p>
+  <p>Выберите по 24, 48 или 96 файлов на странице. Введите номер страницы и нажмите Enter. Клавиша Escape отменяет ввод. Во время проверки можно открыть уже проверенные страницы.</p>
+  <p>В просмотрщике листайте файлы клавишами ← и →. Когда фокус на плеере, стрелки управляют воспроизведением. При закрытии галерея запомнит место и фильтры в этой вкладке.</p>
+  <p>Наведите указатель на файл или перейдите к звезде клавишей Tab. На сенсорном экране откройте файл и нажмите на звезду. У избранных файлов звезда видна всегда. Нажмите на ярлык для изменения тегов или на тег для поиска. Галерея работает и без истории.</p>
+  <p>Для переноса коллекции экспортируйте JSON в галерее. Скопируйте медиафайлы отдельно и импортируйте JSON в новой папке.</p>
+  <p>Экспорт включает все проверенные файлы, даже скрытые фильтрами. Теги, избранное и контрольные суммы записаны в JSON без шифрования. Храните его в надёжном месте.</p>
   <h3>Где найти файлы</h3>
   <button class="folderBtn plain"><svg><use href="#folder"/></svg><b id="folderPath"></b></button>
   <p>Чтобы сменить место сохранения, нажмите «Изменить» рядом с путём. В каждой папке XDrop проверяет ранее сохранённые файлы и пропускает совпадения. Пока скачивание идёт, папку менять нельзя.</p>
@@ -287,6 +358,7 @@
 <dialog id="folderDialog" aria-labelledby="chooserTitle">
   <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
   <h2 id="chooserTitle">Папка для загрузок</h2>
+  <div class="dialogBody">
   <div class="locations">
     <button class="soft" id="toHome">Домашняя</button>
     <button class="soft" id="toDefault">По умолчанию</button>
@@ -304,6 +376,7 @@
   </div>
   <p id="folderHint">Откройте папку из списка или введите полный путь. Скачанные файлы останутся на месте.</p>
   <p id="folderError" role="alert" hidden></p>
+  </div>
   <div class="end">
     <button class="plain" id="cancelFolder">Отмена</button>
     <button class="primary" id="applyFolder">Выбрать папку</button>
@@ -315,7 +388,7 @@
     <div><h2 id="pmTitle">ProxyMania</h2><small>API v2 · proxymania.dev</small></div>
     <button id="pmDisconnect" class="plain" hidden>Отключить</button>
   </div>
-  <div id="pmMessage" role="status" hidden></div>
+  <div class="messageSlot"><div id="pmMessage" hidden></div></div>
   <div id="pmWait" hidden></div>
   <div id="pmSavedKey" hidden>
     <small>Ключ сохранён в системной связке</small>
@@ -370,6 +443,7 @@
         <label for="pmRate"><span id="pmUnit"></span><input id="pmRate" type="text" inputmode="decimal" maxlength="12" autocomplete="off" aria-describedby="pmFxHint"><span>RUB</span></label>
         <button id="pmSetRate" class="soft">Применить</button>
       </div>
+      <p class="problem" role="alert" id="pmRateError" hidden></p>
       <div class="fxFoot">
         <small id="pmFxHint">Используем курсы не старше 7 дней. Курс сайта или банка может отличаться.</small>
         <button id="pmClearRate" class="plain">Сбросить курс</button>
@@ -438,7 +512,7 @@
 <dialog id="px" aria-labelledby="pxTitle">
   <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
   <div class="pxHeading"><h2 id="pxTitle">Прокси</h2><b id="pxCount"></b></div>
-  <div id="pxMsg" role="status" hidden></div>
+  <div class="messageSlot"><div id="pxMsg" hidden></div></div>
   <div id="pxList">
     <div id="pxPolicy" class="pxBar">
       <label>Подключение<select id="pxMode"><option value="direct">Напрямую</option><option value="fixed">Один прокси</option><option value="round">По очереди для каждого поста</option></select></label>
@@ -497,6 +571,7 @@
         <label>Совпадения<select id="pxMethod"><option value="merge">Обновить совпадения</option><option value="add">Только новые</option><option value="replace">Заменить страну</option></select></label>
       </div>
       <textarea id="pxText" autocomplete="off" spellcheck="false" aria-label="Список прокси" placeholder="По одному адресу на строку"></textarea>
+      <p class="problem" role="alert" id="pxTextError" hidden></p>
       <div id="pxSample"></div>
       <div class="end"><button class="soft" id="pxPreview">Проверить формат</button><button class="primary" id="pxCommit" disabled>Импортировать</button></div>
     </div>
@@ -507,13 +582,21 @@
     </div>
   </div>
 </dialog>
-<dialog id="preview">
+<dialog id="preview" aria-label="Предпросмотр">
   <button class="plain icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
   <div id="player"></div>
+  <div id="localTools" hidden>
+    <button class="plain" id="viewerPrev" title="Предыдущий файл" aria-label="Предыдущий файл"><svg><use href="#arrow"/></svg></button>
+    <div id="viewerInfo" role="status"><b id="viewerName"></b><span id="viewerPosition"></span></div>
+    <button class="plain" id="viewerStar" title="Избранное" aria-label="Избранное" aria-pressed="false"><svg><use href="#star"/></svg></button>
+    <button class="plain" id="viewerNext" title="Следующий файл" aria-label="Следующий файл"><svg><use href="#arrow"/></svg></button>
+    <p id="viewerProblem" role="alert" hidden></p>
+  </div>
 </dialog>
 <dialog id="quitDialog">
   <h2>Выключить XDrop?</h2>
   <p>Загруженные файлы останутся на компьютере. Чтобы снова открыть XDrop, запустите приложение ещё раз.</p>
+  <p id="quitDraft" hidden>Черновик есть только в этой вкладке. Скопируйте его перед закрытием.</p>
   <div class="end"><button class="plain dismiss">Отмена</button><button class="primary" id="off">Выключить</button></div>
 </dialog>
 </body>

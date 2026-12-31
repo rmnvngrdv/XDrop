@@ -1,8 +1,6 @@
 'use strict';
 
 function render() {
-  document.body.classList.add('found');
-  result.hidden = false;
   $('#author').textContent = post.author;
   $('#handle').textContent = '@' + post.handle;
   $('#openPost').href = 'https://x.com/' + post.handle + '/status/' + post.ident;
@@ -15,7 +13,6 @@ function render() {
   showLayout();
   $('#source').textContent = t('Данные поста получены через ') + post.service +
     (post.skipped ? t('. Недоступных вложений — ') + post.skipped : '');
-  window.scrollTo(0,0);
 }
 function makeCard(item, i) {
   const el = $('#fileTemplate').content.firstElementChild.cloneNode(true);
@@ -75,6 +72,7 @@ function preview(card, item) {
   } else media.alt = t('Предпросмотр фото');
   const q = Number(card.select.value) || 0;
   media.onerror = () => {
+    if (media.parentNode!==player) return;
     const p = document.createElement('p');
     p.textContent = t('Предпросмотр недоступен. Попробуйте скачать файл.');
     player.replaceChildren(p);
@@ -83,7 +81,12 @@ function preview(card, item) {
   media.src = '/view/' + post.key + '/' + card.i + '/' + q;
   $('#preview').showModal();
 }
-$('#preview').onclose = () => {
+function clearPlayer() {
+  const image = $('#player img');
+  if (image) {
+    image.onerror = null;
+    image.removeAttribute('src');
+  }
   const media = $('#player video, #player audio');
   if (media) {
     media.onerror = null;
@@ -92,7 +95,8 @@ $('#preview').onclose = () => {
     media.load();
   }
   $('#player').replaceChildren();
-};
+}
+$('#preview').onclose = () => { if (!$('#preview').open) clearPlayer(); };
 function setSave(c, name, icon) {
   c.save.querySelector('span').textContent = name;
   iconRef(c.save).setAttribute('href','#' + icon);
@@ -103,7 +107,15 @@ async function cancel(c) {
   c.save.disabled = true;
   c.feedback.textContent = t('Останавливаю…');
   if (c.job) {
-    try { await api('cancel',{job:c.job}); } catch (e) { say(e.message); }
+    try {
+      await api('cancel',{job:c.job});
+      c.resume?.();
+    } catch (e) {
+      c.cancelled=false;
+      c.save.disabled=false;
+      if (c.resume) c.resume();
+      say(e.message);
+    }
   }
 }
 function savedFeedback(c,r,job) {
@@ -121,7 +133,34 @@ function savedFeedback(c,r,job) {
   c.feedback.append(open);
   if (r.warning) c.feedback.append(' · '+errorText(r.warning));
 }
-async function transfer(c) {
+async function checkTransfer(c, job) {
+  while (!stopped) {
+    try { return await api('progress',{job}); }
+    catch (error) {
+      if (stopped) return;
+      if (error.message===t('Загрузка не найдена. Проверьте папку загрузок.') ||
+          error.message===t('Сеанс завершён. Обновите страницу.')) throw error;
+      const progress=transferProgress;
+      transferProgress=t('Ход загрузки недоступен');
+      showWork();
+      c.progress.hidden=true;
+      c.feedback.classList.add('error');
+      c.feedback.textContent=error.message+' ';
+      const button=document.createElement('button');
+      button.textContent=t('Проверить состояние');
+      c.feedback.append(button);
+      // Reconnect to the same job. Do not send another save request.
+      await new Promise(resolve=>{ button.onclick=c.resume=resolve; });
+      c.resume=null;
+      c.feedback.classList.remove('error');
+      c.feedback.textContent=t('Проверяю файл…');
+      c.progress.hidden=false;
+      transferProgress=progress;
+      showWork();
+    }
+  }
+}
+async function transfer(c, request) {
   c.saved = null;
   c.active = true;
   c.cancelled = false;
@@ -132,12 +171,12 @@ async function transfer(c) {
   c.feedback.textContent = t('Соединяюсь с X…');
   setSave(c, t('Отмена'), 'close');
   try {
-    const {job} = await api('save', {folder:config.folder,byAuthor:!!config.byAuthor,key:post.key, i:c.i, q:Number(c.select.value) || 0,
-                                    convert:['gif','mp3'].includes(c.select.value) ? c.select.value : null});
+    const {job} = await api('save',request);
     c.job = job;
     if (c.cancelled) await api('cancel', {job});
     while (!stopped) {
-      const r = await api('progress',{job});
+      const r = await checkTransfer(c,job);
+      if (stopped) return;
       if (r.stage === 'done' || r.stage === 'existing') {
         savedFeedback(c,r,job);
         return;
@@ -173,15 +212,25 @@ async function transfer(c) {
   }
 }
 async function download(batch) {
-  if (running || looking) return;
+  if (running || looking || quitting || stopped) return;
+  const plan=batch.map(c=>[c,{folder:config.folder,byAuthor:!!config.byAuthor,key:post.key,i:c.i,
+    q:Number(c.select.value) || 0,convert:['gif','mp3'].includes(c.select.value) ? c.select.value : null}]);
   running = true;
+  clearSubmitted(submittedRevision);
   sync();
   say();
   try {
-    for (const c of batch) {
-      await transfer(c);
+    for (const [i,[c,request]] of plan.entries()) {
+      if (stopped) break;
+      transferProgress=t('Скачиваю медиа')+' · '+(i+1)+' / '+plan.length;
+      showWork();
+      await transfer(c,request);
       if (c.cancelled) break;
     }
-  } finally { running = false; sync(); }
+  } finally {
+    transferProgress='';
+    running=false;
+    sync();
+  }
 }
 all.onclick = () => download(cards);

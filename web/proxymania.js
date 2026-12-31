@@ -14,6 +14,7 @@
   const dateText = r => sourceName(r)+' · '+r.date;
   function editor(source) {
     const bank=source==='cbr';
+    if (bank) fieldProblem(el('Rate'),'#pmRateError');
     el('Bank').setAttribute('aria-pressed',String(bank));
     el('Manual').setAttribute('aria-pressed',String(!bank));
     el('BankBox').hidden=!bank;
@@ -40,7 +41,10 @@
     el('Unit').textContent='1 '+fx.currency+' =';
     const manual=fx.rate?.source==='manual' ? fx.rate : alt?.source==='manual' ? alt : null;
     el('Rate').defaultValue=manual?.rub || '';
-    if (!editing) el('Rate').value=el('Rate').defaultValue;
+    if (!editing) {
+      el('Rate').value=el('Rate').defaultValue;
+      fieldProblem(el('Rate'),'#pmRateError');
+    }
     el('Fetch').textContent=fx.rate?.source==='cbr' ? t('Обновить курс') : t('Получить курс');
     el('ClearRate').hidden=!fx.rate && !alt;
     el('ClearRate').title=(fx.rate && alt ? t('Сбросить оба курса для') : t('Сбросить курс для'))+' '+fx.currency;
@@ -61,10 +65,8 @@
   function options(name, values, label=String) {
     el(name).replaceChildren(...values.map(v => new Option(label(v),v)));
   }
-  function message(value='', error=false) {
-    el('Message').hidden = !value;
-    el('Message').classList.toggle('bad',error);
-    el('Message').textContent = value;
+  function message(value='', error=false, kind='success') {
+    feedback.show(el('Message'),value,error ? 'error' : kind,'account');
   }
   function limits() {
     clearInterval(clock);
@@ -95,7 +97,7 @@
       busy = true;
       box.setAttribute('aria-busy','true');
       box.querySelectorAll('#pmLogin,#pmAccount,#pmConfirm,#pmSavedKey').forEach(panel => { panel.inert = true; });
-      message(loading ? loading() : t('Запрос к ProxyMania…'));
+      message(loading ? loading() : t('Запрос к ProxyMania…'),false,'progress');
       try {
         const response = await action();
         message(response || '');
@@ -122,6 +124,11 @@
         box.removeAttribute('aria-busy');
         box.querySelectorAll('[inert]').forEach(panel => { panel.inert = false; });
         busy = false;
+        if (box.open && (document.activeElement===document.body || document.activeElement===box)) {
+          const target=!el('Confirm').hidden ? el('Back') : !el('Login').hidden ? el('Key') :
+            el(name).getClientRects().length && !el(name).disabled ? el(name) : el('Currency');
+          target.focus({preventScroll:true});
+        }
       }
     };
   }
@@ -405,7 +412,7 @@
     el('Account').inert=true;
     el('SavedKey').inert=true;
     el('Disconnect').disabled=true;
-    message(loading);
+    message(loading,false,'progress');
     try {
       await action();
       if (state!==session || !box.open) return;
@@ -455,7 +462,22 @@
       }
     };
   }
-  el('SetRate').onclick=()=>changeRate('Rate','manual',el('Rate').value.trim());
+  function validRate() {
+    const raw=el('Rate').value.trim().replace(',','.');
+    return /^[0-9]{1,5}(\.[0-9]{1,6})?$/.test(raw) && Number(raw)>=.1 && Number(raw)<=10000;
+  }
+  el('Rate').oninput=()=>{
+    if (validRate()) fieldProblem(el('Rate'),'#pmRateError');
+  };
+  el('SetRate').onclick=()=>{
+    if (!validRate()) {
+      fieldProblem(el('Rate'),'#pmRateError',t('Введите курс от 0,1 до 10 000 ₽ с точностью до шести знаков.'));
+      el('Rate').focus();
+      return;
+    }
+    fieldProblem(el('Rate'),'#pmRateError');
+    changeRate('Rate','manual',el('Rate').value.trim());
+  };
   el('Fetch').onclick=()=>changeRate('Fetch','cbr');
   el('ClearRate').onclick=()=>{
     if (confirm(el('ClearRate').title+'?')) changeRate('Currency','clear');
@@ -536,6 +558,7 @@
     render();
   };
   function clearFields() {
+    fieldProblem(el('Rate'),'#pmRateError');
     el('Rate').defaultValue='';
     for (const name of ['Key','IP','Comment','Rate']) el(name).value='';
     for (const name of ['Rows','Receipt','Details','Balance','Original','AsOf','FxSummary','FxDate','Soon','Active','Country','Place','City','Stock','Selected','Wait']) el(name).replaceChildren();
@@ -549,7 +572,9 @@
     pending=null;
   }
   box.addEventListener('close',()=>{
+    if (box.open) return;
     clearFields();
     state=null;
+    if ($('#px').open && document.activeElement===document.body) el('Open').focus({preventScroll:true});
   });
 })();

@@ -68,18 +68,17 @@ function setMode(enabled) {
     : t('Видео, фото и GIF из открытых постов без входа в аккаунт');
   $('#options').hidden = !enabled;
   demo.hidden = enabled;
-  if (enabled) showExample(false);
   mode.querySelector('span').textContent = enabled ? t('Один пост') : t('Несколько ссылок');
   iconRef(mode).setAttribute('href',enabled ? '#link' : '#list');
   iconRef(submit).setAttribute('href',enabled ? '#down' : '#find');
 }
 
-async function api(route, data = {}) {
+async function api(route, data = {}, keepalive = false) {
   let response;
   try {
     response = await fetch('/api/' + route, {
       method:'POST', headers:{'Content-Type':'application/json','X-XDrop-Token':token},
-      body: JSON.stringify(data), cache:'no-store'
+      body: JSON.stringify(data), cache:'no-store', keepalive
     });
   } catch {
     throw new Error(t('Нет связи с XDrop. Запустите приложение и обновите страницу.'));
@@ -108,44 +107,62 @@ function routeBadge(route) {
   badge.title=$('#pxBtn').title=t('Прокси')+' · '+label;
 }
 $('#routeBadge').onclick=()=>$('#pxBtn').click();
-function say(message = '') {
-  if (stopped) return;
-  notice.hidden = !message;
-  notice.textContent = message;
-}
 const kinds = Array.from(document.querySelectorAll('#filters input'));
 const selectedKinds = () => kinds.filter(box => box.checked).map(box => box.value);
 kinds.forEach(box => box.onchange = () => {
   if (!selectedKinds().length) {
     box.checked = true;
-    say(t('Выберите хотя бы один тип медиа.'));
-  } else say();
+    say(t('Выберите хотя бы один тип медиа.'),'info');
+  }
   sync();
 });
 $('#importTxt').onclick = () => $('#listFile').click();
 $('#listFile').onchange = async event => {
   const [file] = event.target.files;
   event.target.value = '';
-  if (!file || looking || running) return;
+  if (!file || looking || quitting || stopped) return;
+  feedback.resolve($('#operationProblem'),'txt');
+  const revision=editorRevision;
   try {
     if (file.size > 1024*1024) throw new Error(t('Список больше 1 МиБ. Разделите его на части.'));
     const value = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()).trim();
     if (!value || value.includes('\0')) throw new TypeError();
-    if (looking || running || stopped) return;
+    if (looking || quitting || stopped || revision!==editorRevision) {
+      if (!stopped) say(t('Черновик изменился. Повторите импорт TXT.'),'info');
+      return;
+    }
     const joined = [input.value.trim(),value].filter(Boolean).join('\n');
     if (new Blob([joined]).size > 1024*1024) throw new Error(t('Список больше 1 МиБ. Разделите его на части.'));
     input.value = joined;
     manual = true;
     edit();
     input.focus();
-  } catch (e) { say(e instanceof TypeError ? t('Нужен непустой TXT в кодировке UTF-8.') : e.message); }
+  } catch (e) { say(e instanceof TypeError ? t('Нужен непустой TXT в кодировке UTF-8.') : e.message,'error','txt'); }
 };
 function sync() {
-  const busy = looking || running || quitting;
-  input.readOnly = busy;
+  const locked = looking || quitting || stopped;
+  const busy = locked || running;
+  input.readOnly = locked;
   $('#clear').hidden = !input.value;
   $('#pasteBtn').hidden = !!input.value;
-  for (const button of [$('#clear'), $('#pasteBtn'), $('#importTxt'), $('#persist'), ...kinds, submit, demo, all, mode, animation, $('#quit'), $('#settingsBtn'), $('#configureHistory'), $('#sortNote'), $('#changeFolder'), $('#retryBatch'), $('#editFailed'), $('#editBatch'), $('#newBatch')]) button.disabled = busy;
+  for (const button of [$('#clear'),$('#pasteBtn'),$('#importTxt'),$('#persist'),...kinds,demo,mode,animation]) {
+    button.disabled=locked;
+  }
+  for (const button of [submit,all,$('#settingsBtn'),$('#configureHistory'),$('#sortNote'),$('#changeFolder'),
+                        $('#retryBatch'),$('#editFailed'),$('#editBatch'),$('#newBatch'),$('#restoreQueue'),$('#discardQueue')]) {
+    button.disabled=busy;
+    if (busy) {
+      if (!button.hasAttribute('data-title')) button.dataset.title=button.title;
+      button.title=running ? t('Сначала дождитесь завершения загрузки.') : t('Дождитесь ответа приложения.');
+    } else if (button.hasAttribute('data-title')) {
+      button.title=button.dataset.title;
+      delete button.dataset.title;
+    }
+  }
+  $('#quit').disabled=locked || running && !(queueId && lastReport?.paused && lastReport?.durable);
+  homeButton.disabled=quitting || stopped;
+  showWork();
+  watchDraft();
   submit.classList.toggle('busy', looking);
   submit.querySelector('span').textContent = multi ? t('Скачать всё') : looking ? t('Ищу медиа…') : t('Найти медиа');
   if (multi) {
@@ -154,26 +171,26 @@ function sync() {
   }
   $('#gifSetting').hidden = !config.ffmpeg || !selectedKinds().includes('gif');
   for (const card of cards) {
-    card.save.disabled = busy && !card.active;
+    card.save.disabled = busy && (!card.active || card.cancelled);
     card.select.disabled = busy || card.select.length < 2;
   }
 }
 function reset() {
+  submittedRevision=-1;
   post = null;
   cards = [];
   files.replaceChildren();
   if (config.folder) displayFolder(config.folder);
-  document.body.classList.remove('found');
+  if (!result.hidden) pane('home',false);
   result.hidden = true;
-  say();
   sync();
 }
 function edit() {
-  showExample(false);
-  if (post) reset();
+  ++editorRevision;
+  feedback.resolve(notice,'lookup');
+  if (input.value.trim()) fieldProblem(input,'#entryError');
   const expanded = manual || lines().length > 1;
   if (multi !== expanded) setMode(expanded);
-  say();
   sync();
 }
 input.addEventListener('input', edit);
@@ -181,65 +198,88 @@ input.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.isComposing || input.readOnly) return;
   if (e.ctrlKey || e.metaKey || (!multi && !e.shiftKey)) {
     e.preventDefault();
-    form.requestSubmit();
+    // Holding Enter on the example moves focus here before keyup.
+    if (!e.repeat && !running) form.requestSubmit();
   } else {
     manual = true;
     if (!multi) setMode(true);
   }
 });
 mode.onclick = () => {
+  if (draft && input.value.trim() && !confirm(t('Объединить введённые ссылки с предыдущим списком?'))) return;
   manual = !multi;
   if (!manual) {
-    draft = input.value;
+    draft = [draft,input.value].filter(value=>value.trim()).join('\n');
     input.value = '';
-  } else if (!input.value && draft) {
-    input.value = draft;
+  } else if (draft) {
+    input.value = [draft,input.value].filter(Boolean).join('\n');
     draft = '';
   }
   edit();
   input.focus();
 };
 $('#clear').onclick = () => {
+  if ((multi || running) && input.value.trim() && !confirm(t('Очистить черновик?'))) return;
   input.value = '';
-  draft = '';
   edit();
   input.focus();
 };
 $('#pasteBtn').onclick = async () => {
+  const revision=editorRevision;
   try {
     const txt = await navigator.clipboard.readText();
     if (!txt.trim()) throw new Error();
-    if (looking || running) return;
+    if (quitting || stopped) return;
+    if (looking || revision!==editorRevision) return say(t('Вы уже изменили черновик. Повторите вставку.'),'info');
     input.value = txt.trim();
     edit();
     input.focus();
   } catch {
     input.focus();
-    say(t('Вставьте ссылку с помощью Ctrl + V или через меню поля ввода.'));
+    say(t('Вставьте ссылку с помощью Ctrl + V или через меню поля ввода.'),'info');
   }
 };
-function showExample(visible) {
-  $('#sampleLink').hidden = !visible;
-  demo.setAttribute('aria-expanded', String(visible));
-}
-demo.onclick = () => showExample($('#sampleLink').hidden);
+demo.onclick = () => {
+  if (multi || looking || quitting || stopped) return;
+  if (input.value.trim() && input.value !== demo.value &&
+      !confirm(t('Заменить введённый текст примером?'))) return;
+  input.value = demo.value;
+  edit();
+  input.focus();
+  input.setSelectionRange(0,0);
+};
 form.onsubmit = async ev => {
-  showExample(false);
   ev.preventDefault();
   if (looking || running || quitting || stopped) return;
-  if (!input.value.trim()) { say(t('Сначала вставьте ссылку на пост.')); input.focus(); return; }
+  if (!input.value.trim()) {
+    fieldProblem(input,'#entryError',t('Сначала вставьте ссылку на пост.'));
+    input.focus();
+    return;
+  }
+  fieldProblem(input,'#entryError');
   if (multi || lines().length > 1) return runBatch();
   looking = true;
+  const turn=navigation, revision=editorRevision, link=input.value.trim();
   say();
+  feedback.resolve($('#operationProblem'),'lookupService');
   sync();
   try {
     if (!config.folder) await configure();
-    post = await api('lookup', {link:input.value.trim()});
+    const found = await api('lookup', {link});
+    if (stopped || revision!==editorRevision) return;
+    post=found;
+    submittedRevision=revision;
     render();
+    if (turn===navigation) pane('result');
   } catch (e) {
-    reset();
-    say(e.message);
-    input.select();
+    if (stopped || revision!==editorRevision) return;
+    if (e.message===t('Вставьте ссылку на пост из X или Twitter, например x.com/user/status/123456.')) {
+      fieldProblem(input,'#entryError',t('Проверьте ссылку на пост из X или Twitter.'));
+    } else if (e.message===t('Пост недоступен. Проверьте ссылку и убедитесь, что пост открывается без входа в X.') ||
+               e.message===t('Пост найден, но в нём нет доступных фото или прямых MP4. Проверьте ссылку на исходный пост.')) {
+      feedback.show(notice,e.message,'error','lookup');
+    } else say(e.message,'error','lookupService');
+    if (turn===navigation) input.select();
   } finally { looking = false; sync(); }
 };
 

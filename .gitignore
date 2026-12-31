@@ -28,6 +28,7 @@ display-rates.json
 *.mp4
 *.mp3
 *.part.*
+xdrop-collection*.json
 settings.json
 queue.lock
 *proxy*.txt

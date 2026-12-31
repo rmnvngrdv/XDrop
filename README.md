@@ -91,22 +91,22 @@ The demo uses sample posts. Switch languages and themes offline, with no JavaScr
 
 ## Installation on Linux
 
-**XDrop 2.2.4** is the first release in the public Git history. Earlier milestones are documented in the changelog. [Release notes and packages](https://github.com/rmnvngrdv/XDrop/releases/tag/v2.2.4) · [Changelog](CHANGELOG.md)
+**XDrop 2.3.0** · [Release notes and packages](https://github.com/rmnvngrdv/XDrop/releases/tag/v2.3.0) · [Changelog](CHANGELOG.md)
 
 | System | Package | Tested coverage |
 | --- | --- | --- |
-| Linux Mint 22.1 | DEB or portable | Tested the portable archive and extracted DEB files for 2.2.4. Earlier in-place DEB upgrades through 2.2.3 preserved the profile. |
+| Linux Mint 22.1 | DEB or portable | Tested the portable archive and extracted Debian files. The compatibility checks use a disposable 2.2.4 profile. |
 | Debian, Ubuntu and compatible systems | DEB if dependencies resolve | Expected to work. A desktop installation on each distribution remains unverified. |
 | Other Linux distributions | Portable archive | Requires the runtime below. Package names and desktop integration vary. |
 
 ### Debian package
 
-To upgrade from 2.2.3, finish or pause active transfers, save any session-only proxy data you want to keep and quit XDrop. Back up the XDrop folders in your XDG configuration and data directories. Install the new package over the existing one. Keep the same desktop account and keyring.
+To upgrade from 2.2.4, finish or pause active transfers, save any session-only proxy data you want to keep and quit XDrop. Back up the XDrop folders in your XDG configuration and data directories. Install the new package over the existing one. Keep the same desktop account and keyring.
 
 Download the stable DEB, close any older running instance with the power button and open the package with the system installer. Or run the following from the download directory.
 
 ```sh
-sudo apt install ./xdrop-local_2.2.4_all.deb
+sudo apt install ./xdrop-local_2.3.0_all.deb
 xdrop-local
 ```
 
@@ -114,10 +114,10 @@ Run XDrop as your regular user. You can also launch it from the applications men
 
 ### Portable installation
 
-Extract the source archive and run the launcher. The same command works from a Git checkout.
+Extract the portable archive into a fresh directory and run the launcher. The same command works from a Git checkout.
 
 ```sh
-tar -xzf xdrop-2.2.4.tar.gz
+tar -xzf xdrop-2.3.0.tar.gz
 cd xdrop
 sh run.sh
 ```
@@ -137,23 +137,31 @@ XDrop remembers the language you choose in Settings. Russian, English and Simpli
 
 ### Быстрый старт
 
-Запусти `sh run.sh` из папки проекта или открой установленный XDrop из меню приложений. Вставь ссылку на открытый пост. Кнопка «Пример ссылки» показывает вымышленный адрес, сохраняет введённый текст и не обращается к сети. Для одного поста нажми «Найти медиа», выбери формат и скачай файл. Для списка вставь ссылки по одной на строку или выбери «Импорт TXT». Проверь фильтры и нажми «Скачать всё». Точный путь показан под полем ввода. В настройках можно выбрать язык, имена файлов, папки авторов и историю. Кнопка питания завершает работу.
+Запусти `sh run.sh` из папки проекта или открой установленный XDrop из меню приложений. Вставь ссылку на открытый пост. Можно нажать «Пример ссылки», чтобы подставить адрес настоящего поста. Если ты уже что-то ввёл, XDrop спросит, заменить ли текст. Сама кнопка ничего не отправляет. Для одного поста нажми «Найти медиа», выбери формат и скачай файл. Для списка вставь ссылки по одной на строку или выбери «Импорт TXT». Проверь фильтры и нажми «Скачать всё». Точный путь показан под полем ввода. В настройках можно выбрать язык, имена файлов, папки авторов и историю. Кнопка питания завершает работу.
 
 Для прокси нажми на глобус, импортируй TXT или CSV, выбери режим и нажми «Применить». По умолчанию подключение прямое. В меню «Прокси» можно открыть ProxyMania и вручную добавить выбранные адреса. Вводи ключ API только в локальном окне. Чтобы не вводить его после каждого запуска, отметь «Запомнить API-ключ в системной связке ключей» перед подключением.
 
 «Сверить баланс» обновляет только сумму на счёте ProxyMania. При оплате картой на сайте она может остаться нулевой. Цену можно посмотреть и без пополнения счёта. Выбери «Настройки» → «Валюта ProxyMania» → USD, чтобы видеть оценки в долларах с русским интерфейсом. Под балансом выбери «Свой курс» и введи количество рублей за доллар или запроси курс Банка России. Списание со счёта всегда в рублях.
 
+Во время загрузки нажми на логотип XDrop и подготовь следующий список. Черновик останется в этой вкладке до перезагрузки. Запусти его вручную, когда закончится текущая задача. В галерее выбери по 24, 48 или 96 файлов на странице. Введи номер страницы и нажми Enter. Клавишами ← и → можно листать файлы в просмотрщике.
+
+Для переноса коллекции дождись проверки галереи и выбери «Экспорт коллекции». В экспорт попадут и файлы, скрытые фильтрами. Скопируй медиа отдельно, укажи новую папку загрузок и открой «Импорт коллекции» в галерее. Выбери JSON, проверь совпадения и подтверди импорт. В файле видны теги и контрольные суммы. Храни его в надёжном месте.
+
 ### 快速入门
 
-在项目目录中运行 `sh run.sh`，或从应用菜单启动已安装的 XDrop。点击齿轮图标，在第一个下拉框中选择“简体中文”，然后点击“Сохранить”保存。粘贴一条公开帖子链接并点击“查找媒体”。点击“链接示例”可在本地查看虚构的示例地址，输入内容会保留，也不会发起网络请求。批量下载时，每行粘贴一条链接或导入 UTF-8 文本文件，选择媒体类型并点击“全部下载”。输入框下方显示保存位置。可以在设置中启用作者文件夹和下载历史。
+在项目目录中运行 `sh run.sh`，或从应用菜单启动已安装的 XDrop。点击齿轮图标，在第一个下拉框中选择“简体中文”，然后点击“Сохранить”保存。粘贴一条公开帖子链接并点击“查找媒体”。也可以点击“链接示例”填入真实帖子的链接。替换已有内容前会先询问。填入链接时不会发送请求，点击“查找媒体”或按 Enter 后才会查找帖子。批量下载时，每行粘贴一条链接或导入 UTF-8 文本文件，选择媒体类型并点击“全部下载”。输入框下方显示保存位置。可以在设置中启用作者文件夹和下载历史。
 
 使用顶部的地球图标导入 TXT 或 CSV 代理列表。选择连接模式并点击应用。默认直接连接。可在代理窗口打开 ProxyMania，手动添加选中的代理。仅在本地窗口中输入 API 密钥。连接前可勾选“将 API 密钥保存到系统密钥环”，以便下次自动连接。
 
 点击“核对余额”可单独刷新账户余额。余额不足时仍可查看报价。可在设置或账户余额下方选择显示货币。自动模式下，简体中文界面默认显示人民币。选择“手动汇率”并输入每元人民币对应的卢布数，或主动获取俄罗斯央行汇率。换算金额仅供参考，实际扣款以卢布为准。
 
+下载时，点击 XDrop 标志可返回主页并准备下一份列表。草稿只保留在当前标签页中，刷新后会丢失。当前任务完成后，请手动启动下一份列表。媒体库每页可显示 24、48 或 96 个文件。输入页码后按 Enter 键跳转。在查看器中使用 ← 和 → 切换文件。
+
+等媒体库检查完成后，点击“导出媒体库”。导出范围包括被筛选条件隐藏的文件。请另行复制媒体文件，选好新的下载文件夹，再打开媒体库并点击“导入媒体库”。选择 JSON 文件，核对匹配结果后确认导入。文件中包含未加密的标签和校验值，请妥善保管。
+
 ## Download a post or a list
 
-Choose **Example link** to see how to format a post URL. The example is fictional. It leaves your input intact and makes no network request.
+Choose **Example link** to fill the field with a real post URL. XDrop asks before replacing existing text. Inserting the link is local. Click **Find media** or press Enter to request the post. Its availability can change.
 
 - Paste a public x.com or twitter.com status URL. Click **Find media**. Preview a thumbnail, choose a quality or format and download. The original post opens separately on X.
 - Paste one URL per line or use **Import TXT** to append a UTF-8 list up to 1 MiB. Blank lines are ignored. Select any combination of video, photo and animation. Click **Download all** or press Ctrl + Enter. Use Shift + Enter to insert a line manually.
@@ -161,6 +169,14 @@ Choose **Example link** to see how to format a post URL. The example is fictiona
 - Results appear in pages of 50, 100 or 200 rows. Both failure actions use the complete report, including rows on other pages.
 - Expand a result for filenames, errors or exclusions. **Retry failed links** retains filters and skips successful attachments. **Edit failed links** lets you fix malformed URLs. Duplicate post IDs in one batch count once.
 - Temporary connection failures get up to two retries, normally after 2 and 5 seconds. Rate limits may increase the wait. Retry delays over one minute require a later manual attempt. A failed file restarts from the beginning.
+
+### Prepare another list
+
+Click the **XDrop logo** to return to the editor without interrupting a download. You can paste links, import a TXT file and choose options for your next task. Use the buttons above the editor to revisit the current download, the last results or the batch report. Start the new list manually after the current task finishes.
+
+The draft lives only in this tab. Copy it before reloading or closing the tab. A saved queue contains the submitted list only. Retrying failed rows keeps their original output settings and skips completed attachments. If you have turned off history since submitting the list, the retry respects that choice.
+
+Confirmations disappear after four visible seconds and information after five. If a post is unavailable or has no usable media, its message clears after seven visible seconds or when you edit the link. Session, connection and configuration errors have no timer. Hover or focus to pause them. Check the field for input errors. A connectivity warning clears on reconnection. If a transfer loses its status, check its progress before starting anything else.
 
 ## Local proxies
 
@@ -248,13 +264,36 @@ For example, `{date}_{id}_{num}` produces a name such as `2026-12-20_123456_01.m
 
 ## Gallery and history
 
-**Gallery** works offline, even when history is off. It shows files XDrop indexed in the selected folder and its immediate author subfolders. The first scan verifies file contents, so it can take a while for large collections. Refresh after downloading.
+**Gallery** works offline with history turned off. It shows verified downloads and files restored from a collection in the selected folder and its immediate author subfolders. Refresh after downloading.
 
-- Star favorites and add up to 12 tags per file, each up to 40 characters.
+The newest files appear first. The gallery shows verified files while the scan continues. The count and search results grow as more files pass verification. Two tabs can share the same scan. Closing the last gallery stops pending checks. Unchanged files can reuse their checksums until XDrop exits.
+
+- Choose **24, 48 or 96** files per page. Type a page number and press **Enter** or choose **Go to**. Press **Escape** to restore the current number. If the page is still being checked, wait and submit the number again.
+- With 100,000 verified files and 24 per page, page 2,500 shows items 59,977–60,000. Page 4,167 holds the final 16. The gallery displays a single page at a time.
+- A new filter starts on page one. Clearing the filters returns you to your previous place. Reopening Gallery in the same tab restores your filters and position. Reset the view, change the destination or reload the tab to start over.
+- Open a file and use **←** and **→** across page boundaries. With an audio or video player focused, those keys control playback. Neighboring media start paused. Removing a favorite while browsing favorites leaves it open until you move or close the viewer.
+- Hover over a card or use Tab to reveal its star. On touchscreens, open the file and tap the star in the viewer. Starred files stay marked. Add up to 12 tags per file, each up to 40 characters.
 - Search by filename, author or tag. Click a tag for an exact match.
-- Names, tags and favorites stay on this computer. Moving or renaming a file can disconnect its tags.
+- Local marks depend on the file path and contents. Export before moving or renaming files.
 
-**History** is off by default. Enable it to record new successful downloads. Turn it off to stop recording.
+### Transfer a collection
+
+1. **Export on the source.** Open Gallery and let verification finish. Choose **Export collection → Save JSON**. The browser saves `xdrop-collection.json` with every verified file, including files hidden by a filter and files without marks.
+2. **Copy your media separately.** Keep the same relative names and author folders when possible. Keep the originals until you have checked the copy. XDrop never copies, moves or deletes media during transfer.
+3. **Choose the destination.** Point XDrop at the copied download folder. An empty profile works. Open Gallery and choose **Import collection → Choose JSON** even if the gallery has no cards.
+4. **Review and confirm.** Check matches, missing files, ambiguous copies, changed marks and tag conflicts. Cancel to leave the collection alone. Choose **Import collection** to save all matched files in one transaction. Keep the folder unchanged during the check and save. If the contents or marks change, refresh and try again.
+
+XDrop compares file size and SHA-256. It first reserves matches with the same relative path fingerprint. A renamed file can match when exactly one source and one destination remain for that content. Missing, changed and ambiguous files stay out of the import. Only regular MP4, GIF, JPG, PNG, WebP and MP3 files in the download folder or a single author directory (1–30 ASCII letters, digits or underscores) qualify. Symbolic links are skipped.
+
+Local tags come first. New tags are added once, ignoring case. Either star keeps the file starred. If the merged set exceeds 12 tags, the file joins the gallery with its local tags and star unchanged. Repeating an unchanged transfer does not duplicate marks. The report counts changes to marks separately from newly visible files.
+
+The UTF-8 JSON uses format `xdrop-collection`, version `1`, a random per-scan `salt`, a `total` count and an `items` array. Each entry has `size` in bytes, `sha256`, `pathId`, `favorite` and `tags`. The path fingerprint is SHA-256 of the 16 decoded salt bytes followed by the relative Linux path bytes. A slash separates an optional author directory from the filename. The browser reads up to 256 MiB and submits at most 256 records per local request. The transfer limit is 100,000 records and 100,000 candidate files with matching sizes. One import can be open at a time. An idle preview expires after 15 minutes.
+
+**Keep the JSON private.** Checksums can identify known files. Path fingerprints can be tested against guesses. Tags appear in plain text and may reveal personal details. Files have no explicit name, path or author fields in the export. Import only trusted files. The JSON leaves out media bytes, history, the queue, proxy data, account credentials and download deduplication keys. It cannot replace a full backup. Earlier versions ignore the restored gallery index.
+
+### History
+
+History is off by default. Enable it to record new successful downloads. Turn it off to stop recording.
 
 - Search by author, post ID or filename. Your browser saves the matching rows, including local paths, when you export a CSV.
 - XDrop keeps entries for 30 days by default. It checks for expired entries on startup, periodically while running and when you open history. Choose **Until cleared** to keep them indefinitely.
@@ -276,7 +315,7 @@ The UI binds to IPv4 loopback. XDrop has no advertising or analytics. An online 
 | `history.sqlite3` in the same data directory | Optional post IDs, names, authors, folders, timestamps and file sizes |
 | `queue.sqlite3` and `queue.lock` | Optional unfinished queue and a lock file |
 | `proxymania.sqlite3` | Last payment request and result per API key fingerprint, including order and affected proxy IDs when available |
-| `collections.sqlite3` | File identifiers, tags and favorites |
+| `collections.sqlite3` | File identifiers, tags and favorites. A confirmed transfer also stores local path hashes, sizes and checksums for restored gallery files. |
 
 XDG_CONFIG_HOME and XDG_DATA_HOME override the corresponding roots. Both packages share the profile. File names may reveal handles and post IDs. The profile uses ordinary local files. Do not expose the server through a proxy or publish your profile. See [Security](SECURITY.md).
 
