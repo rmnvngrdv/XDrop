@@ -121,14 +121,16 @@ class LibraryTest(Fixture):
         self.seed(51)
         pending = threading.Event()
         release = threading.Event()
-        original = gallery.verified_digest
-        def slow(*args, **kw):
-            if read.call_count == 25:
+        original = gallery.Directory.open
+
+        def pause_after_open(directory, author, name):
+            fd = original(directory, author, name)
+            if opened.call_count == 25:
                 pending.set()
                 release.wait(5)
-            return original(*args, **kw)
+            return fd
 
-        with patch.object(gallery, 'verified_digest', side_effect=slow) as read:
+        with patch.object(gallery.Directory, 'open', autospec=True, side_effect=pause_after_open) as opened:
             try:
                 first = self.command('start')['view']
                 self.assertTrue(pending.wait(3))
@@ -147,7 +149,8 @@ class LibraryTest(Fixture):
             finally:
                 release.set()
             self.assertTrue(job.finished.wait(3))
-            self.assertLess(read.call_count, 51)
+            self.assertEqual(opened.call_count, 25)
+            self.assertEqual(len(job.rows), 24)
         self.assertEqual(len(self.view.scan(self.root)), 51)
 
     def test_short_scan_releases_first_page_waiters(self):
