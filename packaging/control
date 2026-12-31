@@ -1,5 +1,5 @@
 Package: xdrop-local
-Version: 2.3.0~rc.5
+Version: 2.3.0
 Section: net
 Priority: optional
 Architecture: all

@@ -25,7 +25,7 @@ class PublicationTests(unittest.TestCase):
         self.assertTrue(media.post_id(link))
         # Pin the one reviewed public example without repeating the address.
         self.assertEqual(hashlib.sha256(link.encode()).hexdigest(),
-                         "f88524655eab9d14922c793d70d5ccf908f1e7302c7455d2ed40f40f1529d60e")
+                         "7cbf58427c6c15258f72180643255ffeac9d439f5b8dfbc28ea4cf5a460899a1")
 
     def test_only_reviewed_example_in_ui(self):
         for name in transport.ASSETS:

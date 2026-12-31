@@ -1,34 +1,20 @@
 # Changelog
 
-## 2.3.0-rc.5 · Unreleased
+## 2.3.0 · 2026-12-31
 
-- Start verifying the newest gallery files without sorting the entire collection first. Keep a consistent order when timestamps match and stop ordering remaining files when the scan is cancelled.
+### Gallery and collections
 
-## 2.3.0-rc.4 · Unreleased
+- Open the gallery as soon as the first verified files are ready. Browse pages of 24, 48 or 96 files, jump to a page number and return to your position and filters in the same tab.
+- Move between files across pages with the arrow keys. Unmarked stars appear on hover or keyboard focus. Favorites stay marked. On a touchscreen, open a file to change its star.
+- Export the entire verified collection, including items hidden by filters. Copy media separately. Preview matches and confirm the import to merge tags and favorites. Ambiguous matches are skipped.
+- Keep the JSON private. It contains readable tags, checksums and path fingerprints. It excludes media, history, credentials and the download queue. Importing does not replace the duplicate index.
 
-- Insert the example link into the editor and ask before replacing text. Only an explicit search requests the post.
-- Clear unavailable-post and missing-media messages after seven visible seconds or when the link changes. Keep validation errors and unresolved warnings separate.
-- Reveal a card’s star on hover or keyboard focus. Keep favorites marked and the viewer action available on touchscreens.
+### Links, drafts and feedback
 
-## 2.3.0-rc.3 · Unreleased
-
-- Show the first page as soon as 24 verified rows are ready. Load thumbnails near the visible grid and stop pending image loads on navigation. Follow a file across pages after its timestamp changes.
-- Keep the latest search when changing pages or page size before a response arrives. Explain invalid page numbers in reports and proxy lists without moving to another page.
-- Keep the animation label together and update help in all three languages. Document draft lifetime, navigation and collection privacy.
-
-## 2.3.0-rc.2 · Unreleased
-
-- Jump to any verified page and choose 24, 48 or 96 files. Restore filters, scroll position and keyboard focus in the current tab. Browse adjacent files across page boundaries and manage favorites from the local viewer.
-- Use the XDrop logo to return home while a download runs. Edit a separate draft without starting it or saving it to disk. Retry failed rows with their original settings and respect a later history opt-out.
-- Keep form controls in place during brief notifications. Pause dismissal while a message has focus, is hovered or is hidden. Keep errors near their fields and unresolved warnings visible.
-
-## 2.3.0-rc.1 · Unreleased
-
-- Open the gallery during verification. Show progress and serve search results, media types, favorites and exact tags in groups of 24. Reuse verified checksums while the app stays open.
-- Export the entire verified collection as local JSON. Copy the media folder separately, then preview and confirm an import on a new or existing profile. Keep the JSON private.
-- Restore verified files without a previous download index. Prioritize relative matches, skip ambiguous copies and merge marks without dropping local tags or stars.
-- Keep the existing download index, queue, history and preferences. Add restored gallery entries to the collection database only after confirmation.
-- Include Russian, English and Simplified Chinese controls and help for both themes.
+- Use the XDrop logo to return home during a download. Prepare a separate draft and start it manually. Reloading the tab discards that draft.
+- Insert a real example link without contacting a provider. Confirm before replacing text. A separate search action starts the lookup.
+- Keep controls in place while notifications appear. Unavailable-post and missing-media messages clear after seven visible seconds or when the link changes. Unresolved warnings stay visible.
+- Keep the current queue, preferences, history and download index when upgrading from 2.2.4. No profile migration is required.
 
 ## 2.2.4 · 2026-12-22
 

@@ -1,8 +1,23 @@
 # XDrop validation notes
 
-## 2.3.0-rc.5 · Verification procedure
+## 2.3.0 · Gallery and collection transfer
 
-Compare this candidate with 2.3.0-rc.1 and 2.2.4 in separate, disposable profiles. Use the same synthetic collection, browser, viewport and FFmpeg setting for all three builds. Rotate build order over three trials per collection. Avoid concurrent browser tests. Retain all trials and record any load conflicts. The older measurements below describe rc.1.
+The gallery and application logic match 2.3.0-rc.5. The stable build updates the account name in the example URL for the same post ID, its test, release metadata and documentation. Inserting the example does not contact a provider.
+
+These figures describe the final candidate on Linux Mint 22.1. Each cell is the median of three trials on synthetic data with a fresh process and Chromium 143 context, rotating the order of the three versions. FFmpeg was disabled. The filesystem cache was left intact. First layout measures the first 24 cards and excludes image decoding. The full count includes verification of the remaining files.
+
+| Files | First layout in 2.2.4, ms | First layout in rc.1, ms | First layout in rc.5, ms | Full count in rc.5, ms |
+| --- | ---: | ---: | ---: | ---: |
+| 10,000 | 1,498 | 317 | 308 | 904 |
+| 50,000 | 7,331 | 1,079 | 936 | 4,078 |
+| 100,000 | 14,902 | 2,214 | 1,945 | 8,780 |
+| 960 mixed | 3,025 | 221 | 213 | 3,014 |
+
+The first page still requires directory enumeration. At 100,000 files, rc.5 reached the final count 433 ms later than rc.1. Warm completion on the mixed sample took 337 ms versus 143 ms in rc.1. No unchanged file was hashed again. Across 200 direct page jumps the median was 98.5 ms, the 95th percentile was 124 ms and the maximum was 191 ms. The transfer test matched all 100,000 records after export, import and re-export. Results vary with file sizes, storage and system load.
+
+### Verification procedure
+
+Compare builds in separate disposable profiles with the same collection, browser, viewport and FFmpeg setting. Record all trials and any load conflicts. The older measurements below describe a separate rc.1 run.
 
 - Exercise mixed file dates with ties, case variants of supported extensions, dotfiles, symbolic links and same-size replacements. Check the newest verified rows and the order on every page. Cancel during verification and confirm that no further files are opened.
 - Measure first layout of 24 verified cards, completion, reopening in the same process, response bytes, peak server RSS, live browser heap and hash counts. A process restart can leave filesystem caches warm. A repeat open of unchanged files should need no extra hashes.

@@ -61,8 +61,6 @@ Open the folder or expand a post to see its files. If a link fails, retry it wit
 
 ## Quick start
 
-This checkout contains **2.3.0-rc.5** for local testing. The installation examples below refer to the public 2.2.4 release. Use the [isolated profile](#portable-installation) to try the candidate. Back up your media and profile before testing with your own files.
-
 With Python 3.8 or later installed, run this command from the project directory.
 
 ```sh
@@ -93,22 +91,22 @@ The demo uses sample posts. Switch languages and themes offline, with no JavaScr
 
 ## Installation on Linux
 
-**XDrop 2.2.4** is the first release in the public Git history. Earlier milestones are documented in the changelog. [Release notes and packages](https://github.com/rmnvngrdv/XDrop/releases/tag/v2.2.4) · [Changelog](CHANGELOG.md)
+**XDrop 2.3.0** · [Release notes and packages](https://github.com/rmnvngrdv/XDrop/releases/tag/v2.3.0) · [Changelog](CHANGELOG.md)
 
 | System | Package | Tested coverage |
 | --- | --- | --- |
-| Linux Mint 22.1 | DEB or portable | Tested the portable archive and extracted DEB files for 2.2.4. Earlier in-place DEB upgrades through 2.2.3 preserved the profile. |
+| Linux Mint 22.1 | DEB or portable | Tested the portable archive and extracted Debian files. The compatibility checks use a disposable 2.2.4 profile. |
 | Debian, Ubuntu and compatible systems | DEB if dependencies resolve | Expected to work. A desktop installation on each distribution remains unverified. |
 | Other Linux distributions | Portable archive | Requires the runtime below. Package names and desktop integration vary. |
 
 ### Debian package
 
-To upgrade from 2.2.3, finish or pause active transfers, save any session-only proxy data you want to keep and quit XDrop. Back up the XDrop folders in your XDG configuration and data directories. Install the new package over the existing one. Keep the same desktop account and keyring.
+To upgrade from 2.2.4, finish or pause active transfers, save any session-only proxy data you want to keep and quit XDrop. Back up the XDrop folders in your XDG configuration and data directories. Install the new package over the existing one. Keep the same desktop account and keyring.
 
 Download the stable DEB, close any older running instance with the power button and open the package with the system installer. Or run the following from the download directory.
 
 ```sh
-sudo apt install ./xdrop-local_2.2.4_all.deb
+sudo apt install ./xdrop-local_2.3.0_all.deb
 xdrop-local
 ```
 
@@ -116,10 +114,10 @@ Run XDrop as your regular user. You can also launch it from the applications men
 
 ### Portable installation
 
-Extract the source archive and run the launcher. The same command works from a Git checkout.
+Extract the portable archive into a fresh directory and run the launcher. The same command works from a Git checkout.
 
 ```sh
-tar -xzf xdrop-2.2.4.tar.gz
+tar -xzf xdrop-2.3.0.tar.gz
 cd xdrop
 sh run.sh
 ```
