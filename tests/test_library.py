@@ -54,6 +54,44 @@ class Fixture(unittest.TestCase):
 
 
 class LibraryTest(Fixture):
+    def test_inventory_preserves_media_suffix_and_link_rules(self):
+        names = ['.jpg', '...Mp4', 'plain', '.hidden.PNG', '..x.GiF', '雪.WebP',
+                 'movie.mp4.part', 'music.Mp3', 'photo.jpg.', 'file.jpeg', 'clip.MP4']
+        for name in names:
+            (self.root/name).write_bytes(b'fixture')
+        (self.root/'alias.jpg').symlink_to(self.root/'.hidden.PNG')
+        (self.root/'nested.jpg').mkdir()
+        expected = {name for name in names if os.path.splitext(name)[1].lower() in gallery.MIME}
+        directory = gallery.Directory(self.root, storage.destination_id(self.root))
+        self.addCleanup(directory.close)
+        for strict in (False, True):
+            with self.subTest(strict=strict):
+                rows = directory.candidates(lambda: None, strict=strict)
+                self.assertEqual({name for _, name, _ in rows}, expected)
+
+    def test_mixed_timestamp_ties_across_pages_skip_unverified_files(self):
+        self.seed(77)
+        expected = []
+        for path in self.root.rglob('*.*'):
+            i = int(path.stem.split('-')[-1])
+            stamp = 1000000000000 + (i % 5) * 1000000
+            if i in (4, 29, 74):
+                # The newest tied group includes same-size replacements.
+                path.write_bytes(b'!' * path.stat().st_size)
+            os.utime(path, ns=(stamp, stamp))
+            if i not in (4, 29, 74):
+                author = '' if path.parent == self.root else path.parent.name
+                expected.append((-path.stat().st_mtime_ns, author, path.name))
+        order = [(author, name) for _, author, name in sorted(expected)]
+        view = self.ready()
+        for limit in (24, 48, 96):
+            seen = []
+            for offset in range(0, len(order), limit):
+                page = self.command('page', view=view, offset=offset, limit=limit)
+                self.assertEqual((page['expected'], page['checked'], page['total']), (77, 77, 74))
+                seen.extend((row['author'], row['name']) for row in page['items'])
+            self.assertEqual(seen, order)
+
     def test_paged_order_filter_and_cache(self):
         self.seed(53)
         with patch.object(gallery, 'verified_digest', wraps=gallery.verified_digest) as digest:

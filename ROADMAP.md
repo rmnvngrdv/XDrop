@@ -19,7 +19,7 @@ XDrop is a local Linux desktop tool for public post links. Its defaults should s
 | 2.2.3 | Choose a display currency independently of language and switch between saved exchange rates offline |
 | 2.2.4 | Show a local example link, build from a reviewed file list and verify the contents of both packages |
 
-## Under test in 2.3.0-rc.4
+## Under test in 2.3.0-rc.5
 
 - Fill in a sample post on request, dismiss transient lookup errors and keep unmarked gallery thumbnails unobstructed.
 - Open large galleries progressively. Page through verified files in groups of 24, 48 or 96 and jump directly to a page number.

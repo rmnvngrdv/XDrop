@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.0-rc.5 · Unreleased
+
+- Start verifying the newest gallery files without sorting the entire collection first. Keep a consistent order when timestamps match and stop ordering remaining files when the scan is cancelled.
+
 ## 2.3.0-rc.4 · Unreleased
 
 - Insert the example link into the editor and ask before replacing text. Only an explicit search requests the post.

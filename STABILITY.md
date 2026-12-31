@@ -1,9 +1,10 @@
 # XDrop validation notes
 
-## 2.3.0-rc.4 · Verification procedure
+## 2.3.0-rc.5 · Verification procedure
 
 Compare this candidate with 2.3.0-rc.1 and 2.2.4 in separate, disposable profiles. Use the same synthetic collection, browser, viewport and FFmpeg setting for all three builds. Rotate build order over three trials per collection. Avoid concurrent browser tests. Retain all trials and record any load conflicts. The older measurements below describe rc.1.
 
+- Exercise mixed file dates with ties, case variants of supported extensions, dotfiles, symbolic links and same-size replacements. Check the newest verified rows and the order on every page. Cancel during verification and confirm that no further files are opened.
 - Measure first layout of 24 verified cards, completion, reopening in the same process, response bytes, peak server RSS, live browser heap and hash counts. A process restart can leave filesystem caches warm. A repeat open of unchanged files should need no extra hashes.
 - Measure search after the 120 ms text debounce and page navigation through layout. Track thumbnail decoding separately. On a long page, only cards near the scrolling grid should start loading images. Close during a pending load and check that all server views are released.
 - Check sizes 24, 48 and 96 on 10,000 and 100,000 files. At 24 per page, jump to page 2,500 of 4,167. Confirm rows 59,977–60,000, then 16 rows on the last page. Repeat after changing a timestamp, removing a file, changing a favorite in another tab and clearing a search.

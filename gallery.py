@@ -2,6 +2,7 @@
 from collections import OrderedDict
 from contextlib import closing, contextmanager
 import hashlib
+import heapq
 import json
 import os
 import re
@@ -18,6 +19,8 @@ import storage
 
 MIME = {'.mp4':'video/mp4', '.gif':'image/gif', '.jpg':'image/jpeg',
         '.png':'image/png', '.webp':'image/webp', '.mp3':'audio/mpeg'}
+# Basenames are stripped of leading dots before matching, as in splitext.
+MEDIA_SUFFIXES = tuple(MIME)
 RENDERERS = threading.BoundedSemaphore(2)
 
 
@@ -121,7 +124,7 @@ class Directory:
                     if (not author and entry.is_dir(follow_symlinks=False) and
                             re.fullmatch(r'[a-zA-Z0-9_]{1,30}', entry.name)):
                         yield from self.candidates(check, strict, entry.name)
-                    elif os.path.splitext(entry.name)[1].lower() in MIME:
+                    elif entry.name.lstrip('.').lower().endswith(MEDIA_SUFFIXES):
                         info = os.lstat(entry.name, dir_fd=parent)
                         if stat.S_ISREG(info.st_mode):
                             yield author, entry.name, signature(info)
@@ -294,7 +297,7 @@ class Scan:
                     checked=self.checked, expected=self.expected, done=done,
                     more=offset + len(items) < len(rows))
 
-    def ordered(self, directory, indexed, restored, saved):
+    def candidate_heap(self, directory, indexed, restored, saved):
         pending, moved = [], {}
         for author, name, sig in directory.candidates(self.check):
             matches = indexed.get((name, sig[2]))
@@ -303,7 +306,8 @@ class Scan:
                 if old and old[0] == sig[2] and (not matches or old[1] not in matches):
                     matches = tuple(matches or ()) + (old[1],)
             if matches:
-                pending.append((name, sig, matches, author))
+                # The first three fields match Item.order(), including ties.
+                pending.append((-sig[3], author, name, sig, matches))
                 # A timestamp change moves the saved file in the next scan.
                 # This updates only its order hint. File access still requires
                 # a verified row and a fresh ID.
@@ -312,7 +316,9 @@ class Scan:
                     if previous and previous[1] != -sig[3]:
                         moved[previous[0]] = -sig[3], author, name
         self.check()
-        pending.sort(key=lambda row: (-row[1][3], row[3], row[0]))
+        # Prepare the newest rows in linear time. Order the rest on demand
+        # as the scan verifies files, so closing early also stops that work.
+        heapq.heapify(pending)
         return pending, moved
 
 
@@ -359,15 +365,16 @@ class Gallery:
                 with self.lock:
                     job.check()
                     saved = {key[1:]: (marker, key[0]) for marker, key in job.positions.recent.items()}
-                pending, moved = job.ordered(directory, indexed, restored, saved)
+                pending, moved = job.candidate_heap(directory, indexed, restored, saved)
                 del indexed, restored, saved
                 if moved:
                     with self.lock:
                         job.check()
                         job.positions.recent.update(moved)
                 job.expected = len(pending)
-                for name, sig, matches, author in pending:
+                while pending:
                     job.check()
+                    _, author, name, sig, matches = heapq.heappop(pending)
                     try:
                         digest = self.verified.get(sig)
                         if digest is None:

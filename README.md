@@ -61,7 +61,7 @@ Open the folder or expand a post to see its files. If a link fails, retry it wit
 
 ## Quick start
 
-This checkout contains **2.3.0-rc.4** for local testing. The installation examples below refer to the public 2.2.4 release. Use the [isolated profile](#portable-installation) to try the candidate. Back up your media and profile before testing with your own files.
+This checkout contains **2.3.0-rc.5** for local testing. The installation examples below refer to the public 2.2.4 release. Use the [isolated profile](#portable-installation) to try the candidate. Back up your media and profile before testing with your own files.
 
 With Python 3.8 or later installed, run this command from the project directory.
 
