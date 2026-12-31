@@ -222,7 +222,7 @@ function emptyGallery(data) {
   hint.textContent = !data.done ? t('Проверяю файлы…') :
     !data.available ? t('В выбранной папке пока нет файлов, сохранённых через XDrop.') :
     galleryPlace.favorites && !galleryPlace.query.trim() && !galleryPlace.kind ?
-      t('В избранном пока пусто. Нажмите на звезду на карточке файла.') : t('Ничего не найдено');
+      t('В избранном пока пусто. Откройте файл и нажмите на звезду.') : t('Ничего не найдено');
   if (data.done && filtered(galleryPlace)) {
     const clear = document.createElement('button');
     clear.className='plain';

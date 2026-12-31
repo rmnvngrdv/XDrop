@@ -68,7 +68,6 @@ function setMode(enabled) {
     : t('Видео, фото и GIF из открытых постов без входа в аккаунт');
   $('#options').hidden = !enabled;
   demo.hidden = enabled;
-  if (enabled) showExample(false);
   mode.querySelector('span').textContent = enabled ? t('Один пост') : t('Несколько ссылок');
   iconRef(mode).setAttribute('href',enabled ? '#link' : '#list');
   iconRef(submit).setAttribute('href',enabled ? '#down' : '#find');
@@ -188,7 +187,7 @@ function reset() {
 }
 function edit() {
   ++editorRevision;
-  showExample(false);
+  feedback.resolve(notice,'lookup');
   if (input.value.trim()) fieldProblem(input,'#entryError');
   const expanded = manual || lines().length > 1;
   if (multi !== expanded) setMode(expanded);
@@ -239,14 +238,16 @@ $('#pasteBtn').onclick = async () => {
     say(t('Вставьте ссылку с помощью Ctrl + V или через меню поля ввода.'),'info');
   }
 };
-function showExample(visible) {
-  if (visible) fieldProblem(input,'#entryError');
-  $('#sampleLink').hidden = !visible;
-  demo.setAttribute('aria-expanded', String(visible));
-}
-demo.onclick = () => showExample($('#sampleLink').hidden);
+demo.onclick = () => {
+  if (multi || looking || quitting || stopped) return;
+  if (input.value.trim() && input.value !== demo.value &&
+      !confirm(t('Заменить введённый текст примером?'))) return;
+  input.value = demo.value;
+  edit();
+  input.focus();
+  input.setSelectionRange(0,0);
+};
 form.onsubmit = async ev => {
-  showExample(false);
   ev.preventDefault();
   if (looking || running || quitting || stopped) return;
   if (!input.value.trim()) {
@@ -272,7 +273,7 @@ form.onsubmit = async ev => {
     if (stopped || revision!==editorRevision) return;
     if (e.message===t('Вставьте ссылку на пост из X или Twitter, например x.com/user/status/123456.')) {
       fieldProblem(input,'#entryError',t('Проверьте ссылку на пост из X или Twitter.'));
-    } else say(e.message);
+    } else feedback.show(notice,e.message,'error','lookup');
     if (turn===navigation) input.select();
   } finally { looking = false; sync(); }
 };

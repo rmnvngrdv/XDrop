@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0-rc.4 · Unreleased
+
+- Insert the example link into the editor and ask before replacing text. Only an explicit search requests the post.
+- Clear lookup errors after seven visible seconds or when the link changes. Keep validation errors and unresolved warnings separate.
+- Reveal a card’s star on hover or keyboard focus. Keep favorites marked and the viewer action available on touchscreens.
+
 ## 2.3.0-rc.3 · Unreleased
 
 - Show the first page as soon as 24 verified rows are ready. Load thumbnails near the visible grid and stop pending image loads on navigation. Follow a file across pages after its timestamp changes.

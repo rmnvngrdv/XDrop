@@ -95,7 +95,8 @@ const feedback = (() => {
     if (old && old.key===key && old.kind===kind && old.text===text) return;
     const origin=host.contains(document.activeElement) ? old?.origin : document.activeElement;
     clear(host);
-    const duration=durations[kind] || 0;
+    // Lookup failures are temporary. Keep the separate operation and warning regions persistent.
+    const duration=host===notice && kind==='error' ? 7000 : durations[kind] || 0;
     const item={key,text,kind,origin,duration,left:duration,timer:0,hover:false};
     active.set(host,item);
     const error=kind==='error';

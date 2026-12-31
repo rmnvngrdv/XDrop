@@ -48,9 +48,6 @@ textarea::placeholder{color:#82918c;opacity:1}
 #shortcuts{margin-top:19px;display:flex;align-items:center;justify-content:center;gap:6px}
 #shortcuts button{color:#547166;font-size:14px;font-weight:650;gap:7px}
 #shortcuts svg{width:18px;height:18px}
-#demo>span{display:grid}
-#demo>span>span{grid-area:1/1}
-#demo[aria-expanded=false]>span>span:last-child,#demo[aria-expanded=true]>span>span:first-child{visibility:hidden}
 @media(min-width:380px) and (max-width:420px){:lang(en) #shortcuts button{padding-inline:6px;gap:5px}}
 footer{padding:21px 0 25px;color:#62766e;font-size:13px;font-weight:600;gap:10px}
 footer div{gap:10px}
@@ -440,6 +437,9 @@ body:has(#recovery:not([hidden])) h1{font-size:36px}
 @media(max-width:350px){nav #galleryBtn,nav #historyBtn,nav .icon,nav .folderBtn{width:29px}}
 
 .star{position:absolute;right:9px;top:9px;display:grid;place-items:center;background:#0d211caa;border:1px solid #ffffff3b;color:white;border-radius:11px;width:34px;height:34px;padding:0}
+/* Keep the button in the tab order. On touch the viewer offers the same action. */
+.star[aria-pressed=false]:not(:focus-visible){opacity:0;pointer-events:none}
+@media(hover:hover){.tile:hover .star{opacity:1;pointer-events:auto}}
 .star svg,#starsOnly svg{width:18px;height:18px}
 .star[aria-pressed=true] svg,#starsOnly[aria-pressed=true] svg{fill:#ffcb54;stroke:#ffcb54}
 #starsOnly{font-size:14px;border:1px solid var(--line)}
@@ -877,9 +877,6 @@ footer{flex-wrap:wrap}
 #entryHint{min-height:31px;padding:7px 10px 0;text-align:left;color:var(--sub);font-size:14px;font-weight:650;overflow-wrap:anywhere}
 #entryError{color:var(--warn)}
 #entryError:before{content:'!';border:1.5px solid;border-radius:50%;font:bold 11px/14px sans-serif;display:inline-block;width:14px;text-align:center;margin-right:6px}
-#sampleLink code{color:var(--green);font-weight:650}
-#sampleLink span{margin-right:5px}
-#sampleLink span:before{content:'▷';margin-right:5px}
 #entryHint+#destination{margin-top:0}
 form:has(#url[aria-invalid=true]),.pathEntry:has([aria-invalid=true]){border-color:var(--warn);box-shadow:0 0 0 3px #ef685321}
 #endScreen{padding:28px 20px;border:1px solid var(--line);border-radius:18px;background:var(--panel,white);max-width:530px;margin:auto}
@@ -911,7 +908,6 @@ form:has(#url[aria-invalid=true]),.pathEntry:has([aria-invalid=true]){border-col
 #queueProgress,#summary,#current,.feedback,#lineCount,#pmBalance{font-variant-numeric:tabular-nums}
 @media(max-width:700px){
   #entryHint{min-height:44px;padding:6px 3px 0;font-size:13px}
-  #sampleLink code{font-size:12px}
   #alerts{top:62px;right:3vw}
   #alerts.atBottom{top:auto;bottom:8px}
   .message{font-size:13px;gap:7px;padding-left:9px}

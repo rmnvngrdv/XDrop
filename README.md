@@ -61,7 +61,7 @@ Open the folder or expand a post to see its files. If a link fails, retry it wit
 
 ## Quick start
 
-This checkout contains **2.3.0-rc.3** for local testing. The installation examples below refer to the public 2.2.4 release. Use the [isolated profile](#portable-installation) to try the candidate. Back up your media and profile before testing with your own files.
+This checkout contains **2.3.0-rc.4** for local testing. The installation examples below refer to the public 2.2.4 release. Use the [isolated profile](#portable-installation) to try the candidate. Back up your media and profile before testing with your own files.
 
 With Python 3.8 or later installed, run this command from the project directory.
 
@@ -139,7 +139,7 @@ XDrop remembers the language you choose in Settings. Russian, English and Simpli
 
 ### Быстрый старт
 
-Запусти `sh run.sh` из папки проекта или открой установленный XDrop из меню приложений. Вставь ссылку на открытый пост. Кнопка «Пример ссылки» показывает вымышленный адрес, сохраняет введённый текст и не обращается к сети. Для одного поста нажми «Найти медиа», выбери формат и скачай файл. Для списка вставь ссылки по одной на строку или выбери «Импорт TXT». Проверь фильтры и нажми «Скачать всё». Точный путь показан под полем ввода. В настройках можно выбрать язык, имена файлов, папки авторов и историю. Кнопка питания завершает работу.
+Запусти `sh run.sh` из папки проекта или открой установленный XDrop из меню приложений. Вставь ссылку на открытый пост. Можно нажать «Пример ссылки», чтобы подставить адрес настоящего поста. Если ты уже что-то ввёл, XDrop спросит, заменить ли текст. Сама кнопка ничего не отправляет. Для одного поста нажми «Найти медиа», выбери формат и скачай файл. Для списка вставь ссылки по одной на строку или выбери «Импорт TXT». Проверь фильтры и нажми «Скачать всё». Точный путь показан под полем ввода. В настройках можно выбрать язык, имена файлов, папки авторов и историю. Кнопка питания завершает работу.
 
 Для прокси нажми на глобус, импортируй TXT или CSV, выбери режим и нажми «Применить». По умолчанию подключение прямое. В меню «Прокси» можно открыть ProxyMania и вручную добавить выбранные адреса. Вводи ключ API только в локальном окне. Чтобы не вводить его после каждого запуска, отметь «Запомнить API-ключ в системной связке ключей» перед подключением.
 
@@ -151,7 +151,7 @@ XDrop remembers the language you choose in Settings. Russian, English and Simpli
 
 ### 快速入门
 
-在项目目录中运行 `sh run.sh`，或从应用菜单启动已安装的 XDrop。点击齿轮图标，在第一个下拉框中选择“简体中文”，然后点击“Сохранить”保存。粘贴一条公开帖子链接并点击“查找媒体”。点击“链接示例”可在本地查看虚构的示例地址，输入内容会保留，也不会发起网络请求。批量下载时，每行粘贴一条链接或导入 UTF-8 文本文件，选择媒体类型并点击“全部下载”。输入框下方显示保存位置。可以在设置中启用作者文件夹和下载历史。
+在项目目录中运行 `sh run.sh`，或从应用菜单启动已安装的 XDrop。点击齿轮图标，在第一个下拉框中选择“简体中文”，然后点击“Сохранить”保存。粘贴一条公开帖子链接并点击“查找媒体”。也可以点击“链接示例”填入真实帖子的链接。替换已有内容前会先询问。填入链接时不会发送请求，点击“查找媒体”或按 Enter 后才会查找帖子。批量下载时，每行粘贴一条链接或导入 UTF-8 文本文件，选择媒体类型并点击“全部下载”。输入框下方显示保存位置。可以在设置中启用作者文件夹和下载历史。
 
 使用顶部的地球图标导入 TXT 或 CSV 代理列表。选择连接模式并点击应用。默认直接连接。可在代理窗口打开 ProxyMania，手动添加选中的代理。仅在本地窗口中输入 API 密钥。连接前可勾选“将 API 密钥保存到系统密钥环”，以便下次自动连接。
 
@@ -163,7 +163,7 @@ XDrop remembers the language you choose in Settings. Russian, English and Simpli
 
 ## Download a post or a list
 
-Choose **Example link** to see how to format a post URL. The example is fictional. It leaves your input intact and makes no network request.
+Choose **Example link** to fill the field with a real post URL. XDrop asks before replacing existing text. Inserting the link is local. Click **Find media** or press Enter to request the post. Its availability can change.
 
 - Paste a public x.com or twitter.com status URL. Click **Find media**. Preview a thumbnail, choose a quality or format and download. The original post opens separately on X.
 - Paste one URL per line or use **Import TXT** to append a UTF-8 list up to 1 MiB. Blank lines are ignored. Select any combination of video, photo and animation. Click **Download all** or press Ctrl + Enter. Use Shift + Enter to insert a line manually.
@@ -178,7 +178,7 @@ Click the **XDrop logo** to return to the editor without interrupting a download
 
 The draft lives only in this tab. Copy it before reloading or closing the tab. A saved queue contains the submitted list only. Retrying failed rows keeps their original output settings and skips completed attachments. If you have turned off history since submitting the list, the retry respects that choice.
 
-Brief confirmations disappear after four visible seconds and information messages after five. Hover or focus to pause them. Check the field for input errors. A connectivity warning clears on reconnection. If a transfer loses its status, check its progress before starting anything else.
+Confirmations disappear after four visible seconds, information after five and lookup errors after seven. Editing the link clears the previous lookup error. Hover or focus to pause them. Check the field for input errors. A connectivity warning clears on reconnection. If a transfer loses its status, check its progress before starting anything else.
 
 ## Local proxies
 
@@ -274,7 +274,7 @@ The newest files appear first. The gallery shows verified files while the scan c
 - With 100,000 verified files and 24 per page, page 2,500 shows items 59,977–60,000. Page 4,167 holds the final 16. The gallery displays a single page at a time.
 - A new filter starts on page one. Clearing the filters returns you to your previous place. Reopening Gallery in the same tab restores your filters and position. Reset the view, change the destination or reload the tab to start over.
 - Open a file and use **←** and **→** across page boundaries. With an audio or video player focused, those keys control playback. Neighboring media start paused. Removing a favorite while browsing favorites leaves it open until you move or close the viewer.
-- Star favorites and add up to 12 tags per file, each up to 40 characters.
+- Hover over a card or use Tab to reveal its star. On touchscreens, open the file and tap the star in the viewer. Starred files stay marked. Add up to 12 tags per file, each up to 40 characters.
 - Search by filename, author or tag. Click a tag for an exact match.
 - Local marks depend on the file path and contents. Export before moving or renaming files.
 

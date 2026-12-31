@@ -1,2 +1,2 @@
 """Runtime version. The release build verifies the Debian version against this value."""
-VERSION = "2.3.0-rc.3"
+VERSION = "2.3.0-rc.4"

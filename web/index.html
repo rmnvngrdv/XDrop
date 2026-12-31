@@ -129,9 +129,6 @@
   </form>
   <div id="entryHint">
     <p id="entryError" role="alert" hidden></p>
-    <div id="sampleLink" hidden>
-      <span>Пример</span> <code dir="ltr">https://x.com/Example/status/123456</code>
-    </div>
   </div>
   <div id="destination" hidden>
     <button class="plain folderBtn" id="openDestination" title="Открыть папку загрузок">
@@ -144,7 +141,7 @@
     <input type="file" id="listFile" accept=".txt,text/plain" hidden>
     <button class="plain" id="importTxt"><svg><use href="#mediaFile"/></svg>Импорт TXT</button>
     <button class="plain" id="mode"><svg><use href="#list"/></svg><span>Несколько ссылок</span></button>
-    <button class="plain" id="demo" aria-controls="sampleLink" aria-expanded="false"><svg><use href="#example"/></svg><span><span>Пример ссылки</span><span>Скрыть пример</span></span></button>
+    <button class="plain" id="demo" type="button" aria-controls="url" value="https://x.com/DiscussingLive/status/2134404335715188963"><svg><use href="#example"/></svg><span>Пример ссылки</span></button>
   </div>
   <section id="queue" aria-label="Массовая загрузка" hidden>
     <div class="queueCard">
@@ -344,7 +341,7 @@
   <h3>Галерея</h3>
   <p>Выберите по 24, 48 или 96 файлов на странице. Введите номер страницы и нажмите Enter. Клавиша Escape отменяет ввод. Во время проверки можно открыть уже проверенные страницы.</p>
   <p>В просмотрщике листайте файлы клавишами ← и →. Когда фокус на плеере, стрелки управляют воспроизведением. При закрытии галерея запомнит место и фильтры в этой вкладке.</p>
-  <p>Звезда добавляет файл в избранное. Нажмите на ярлык, чтобы изменить теги, или на сам тег, чтобы найти совпадения. Галерея работает и без истории.</p>
+  <p>Наведите указатель на файл или перейдите к звезде клавишей Tab. На сенсорном экране откройте файл и нажмите на звезду. У избранных файлов звезда видна всегда. Нажмите на ярлык для изменения тегов или на тег для поиска. Галерея работает и без истории.</p>
   <p>Для переноса коллекции экспортируйте JSON в галерее. Скопируйте медиафайлы отдельно и импортируйте JSON в новой папке.</p>
   <p>Экспорт включает все проверенные файлы, даже скрытые фильтрами. Теги, избранное и контрольные суммы записаны в JSON без шифрования. Храните его в надёжном месте.</p>
   <h3>Где найти файлы</h3>
