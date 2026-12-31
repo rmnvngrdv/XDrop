@@ -116,13 +116,13 @@ a, a:visited { text-decoration: none; color: inherit }
 a:hover { text-decoration: underline; text-underline-offset: 5px }
 :focus-visible { outline: 3px solid var(--ring); outline-offset: 4px; border-radius: 6px }
 .shell { width: min(1140px,91%); margin: auto }
-header, footer, .brand, .links, .tools, .ctas, .downloads, .label, .how {
+header, footer, .links, .tools, .ctas, .downloads, .label, .how {
   display: flex;
   align-items: center;
 }
 header, footer { justify-content: space-between; gap: 16px; flex-wrap: wrap }
 header { padding: 24px 0 }
-.brand { font-size: 27px; font-weight: 800; letter-spacing: -.05em; gap: 10px }
+.brand { align-items: center; font-size: 27px; font-weight: 800; letter-spacing: -.05em; gap: 10px }
 .brand img { width: 41px; height: 41px }
 .tools { gap: 24px }
 .tools nav { align-items: center }
@@ -179,20 +179,26 @@ label:hover { background: var(--soft) }
 .label { gap: 13px; font-size: 20px; letter-spacing: -.03em; font-weight: 800 }
 label b { font-size: 13px; width: 33px; height: 33px; display: grid; place-items: center; background: var(--soft); border-radius: 10px; letter-spacing: 0; flex-shrink: 0 }
 label>span:last-child { display: block; color: var(--copy); margin: 7px 0 0 46px; font-size: 15px }
-#one:checked~.choices [for=one], #two:checked~.choices [for=two], #three:checked~.choices [for=three] { background: var(--selected); border-color: var(--active-edge) }
-#one:checked~.choices [for=one] b, #two:checked~.choices [for=two] b, #three:checked~.choices [for=three] b { background: var(--mint); color: var(--on-mint) }
-#one:focus-visible~.choices [for=one], #two:focus-visible~.choices [for=two], #three:focus-visible~.choices [for=three] { outline: 3px solid var(--ring) }
+#one:checked~.choices [for=one], #two:checked~.choices [for=two], #three:checked~.choices [for=three], #four:checked~.choices [for=four] { background: var(--selected); border-color: var(--active-edge) }
+#one:checked~.choices [for=one] b, #two:checked~.choices [for=two] b, #three:checked~.choices [for=three] b, #four:checked~.choices [for=four] b { background: var(--mint); color: var(--on-mint) }
+#one:focus-visible~.choices [for=one], #two:focus-visible~.choices [for=two], #three:focus-visible~.choices [for=three], #four:focus-visible~.choices [for=four] { outline: 3px solid var(--ring) }
 .window { width: 63%; border-radius: 20px; border: 1px solid var(--edge); overflow: hidden; background: var(--image-bg); box-shadow: 0 18px 40px var(--shadow) }
 .bar { background: var(--bar); font-size: 13px; color: var(--on-dark); letter-spacing: .02em; position: relative; padding: 11px; text-align: center; font-weight: 700 }
 .bar::before { content: ""; position: absolute; left: 19px; top: 17px; width: 9px; height: 9px; border-radius: 50%; background: #ff9284; box-shadow: 16px 0 #ffd167,32px 0 var(--mint) }
 .window img { width: 100%; height: auto }
 .window .shot { display: none; cursor: zoom-in; position: relative }
-.window .shot a { position: absolute; inset: 0 }
+.window .shot a { cursor: zoom-in; position: absolute; inset: 0 }
 .window .shot a:focus-visible { outline-offset: -5px }
-#one:checked~.window .shot:nth-of-type(1), #two:checked~.window .shot:nth-of-type(2), #three:checked~.window .shot:nth-of-type(3) { display: block }
-.zoom { display: none; position: fixed; inset: 0; z-index: 5; background: #071712f7; overflow: auto; padding: 20px; align-items: safe center; justify-content: safe center }
+#one:checked~.window .shot:nth-of-type(1), #two:checked~.window .shot:nth-of-type(2), #three:checked~.window .shot:nth-of-type(3), #four:checked~.window .shot:nth-of-type(4) { display: block }
+.zoom { display: none; position: fixed; inset: 0; z-index: 5; background: #071712f7; overflow: auto; padding: 74px 20px 20px; align-items: safe center; justify-content: safe center }
 .zoom:target, .zoom:has(:target) { display: flex }
-.zoom .close { position: fixed; z-index: 1; background: var(--mint); color: var(--on-mint); font-size: 27px; line-height: 42px; width: 44px; height: 44px; right: 15px; top: 15px; justify-content: center; align-items: center; border-radius: 50% }
+.zoom .close {
+  position: fixed; right: 15px; top: 15px; z-index: 1;
+  background: var(--mint); color: var(--on-mint); padding: 0 15px; gap: 10px;
+  min-height: 44px; font-size: 15px; font-weight: 800; border-radius: 14px; align-items: center;
+}
+.zoom .close span { font-size: 26px; font-weight: 500; line-height: 1 }
+.zoom .close:focus-visible { outline-color: #ffdc8c }
 .zoom img { width: min(1100px,95vw); min-width: 715px; height: auto; flex: none; border-radius: 14px }
 .zoom .big { position: relative }
 .zoom .big a { position: absolute; inset: 0; cursor: zoom-out }
@@ -249,7 +255,7 @@ footer a { text-decoration: underline }
   label { padding: 11px 12px }
   label>span:last-child { display: none }
   .label { font-size: 17px }
-  #one:checked~.choices [for=one]>span:last-child, #two:checked~.choices [for=two]>span:last-child, #three:checked~.choices [for=three]>span:last-child { display: block }
+  #one:checked~.choices [for=one]>span:last-child, #two:checked~.choices [for=two]>span:last-child, #three:checked~.choices [for=three]>span:last-child, #four:checked~.choices [for=four]>span:last-child { display: block }
   #install .shell { grid-template-columns: minmax(0,1fr); gap: 22px }
   .lead { font-size: 16px }
   summary { font-size: 17px }

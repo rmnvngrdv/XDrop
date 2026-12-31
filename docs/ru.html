@@ -34,7 +34,9 @@
 <div class="top"><span id="light" class="day mark" aria-hidden="true"></span><span id="dark" class="night mark" aria-hidden="true"></span>
 <div class="shell">
 <header>
-<div class="brand"><img alt="" src="visit/logo.svg" width="41" height="41">XDrop</div>
+<a class="brand route-auto" href="#top" aria-label="XDrop · На главную"><img alt="" src="visit/logo.svg" width="41" height="41">XDrop</a>
+<a class="brand route-light" href="#light" aria-label="XDrop · На главную"><img alt="" src="visit/logo.svg" width="41" height="41">XDrop</a>
+<a class="brand route-dark" href="#dark" aria-label="XDrop · На главную"><img alt="" src="visit/logo.svg" width="41" height="41">XDrop</a>
 <div class="tools">
 <nav class="links" aria-label="Основная навигация"><a href="#tour" class="route-auto">Демо</a>
 <a href="#light-tour" class="route-light">Демо</a>
@@ -75,7 +77,7 @@
 </header>
 <div class="hero">
 <div class="intro">
-<div class="kicker">Linux &nbsp; / &nbsp; v2.2.4</div>
+<div class="kicker">Linux &nbsp; / &nbsp; v2.3.0</div>
 <h1>Медиа из X.<br><em>На твоём диске.</em></h1>
 <p>Сохраняй фото, видео и GIF из открытых постов в свои папки. Вставь ссылку или загрузи список, а потом смотри коллекцию офлайн.</p>
 <div class="ctas"><a href="#install" class="route-auto cta primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Скачать XDrop</a>
@@ -92,17 +94,19 @@
 <main>
 <section id="tour"><span id="light-tour" class="day mark" aria-hidden="true"></span><span id="dark-tour" class="night mark" aria-hidden="true"></span>
 <div class="shell">
-<h2>От списка ссылок до папки</h2><p class="lead">Выбери шаг и посмотри на XDrop 2.2.4 с тестовыми данными. Нажми на снимок, чтобы увеличить.</p>
+<h2>От списка ссылок до папки</h2><p class="lead">Посмотри, как работает XDrop на тестовых данных. Выбери шаг и нажми на снимок, чтобы увеличить его.</p>
 <fieldset class="how"><legend class="visually">Демо</legend>
 <input type="radio" class="step" name="step" id="one" checked>
 <input type="radio" class="step" name="step" id="two">
 <input type="radio" class="step" name="step" id="three">
+<input type="radio" class="step" name="step" id="four">
 
 <div class="choices"><label for="one"><span class="label"><b>01</b>Добавь ссылки</span><span>Вставь по одной ссылке на строку или импортируй TXT. Выбери фото, видео, GIF или всё сразу.</span></label>
 <label for="two"><span class="label"><b>02</b>Поставь на паузу</span><span>XDrop докачает текущий файл. Сохранённую очередь можно продолжить даже после перезапуска.</span></label>
 <label for="three"><span class="label"><b>03</b>Проверь результат</span><span>Посмотри, что скачалось из каждого поста. Открой папку или повтори только неудачные загрузки.</span></label>
+<label for="four"><span class="label"><b>04</b>Открой галерею</span><span>Перейди на нужную страницу, открой файл и добавь его в избранное. Для переноса тегов экспортируй коллекцию.</span></label>
 </div>
-<div class="window"><div class="bar">XDrop &nbsp; / &nbsp; 2.2.4</div>
+<div class="window"><div class="bar">XDrop &nbsp; / &nbsp; 2.3.0</div>
 <figure class="shot"><img class="day-image" src="visit/ru1.webp" alt="В списке четыре ссылки. Для загрузки выбраны видео, фото и GIF." width="876" height="385"><img class="night-image" src="visit/ru1-dark.webp" alt="В списке четыре ссылки. Для загрузки выбраны видео, фото и GIF." width="876" height="385"><a href="#view0" class="route-auto" aria-label="Увеличить снимок шага 1"></a>
 <a href="#light-view0" class="route-light" aria-label="Увеличить снимок шага 1"></a>
 <a href="#dark-view0" class="route-dark" aria-label="Увеличить снимок шага 1"></a></figure>
@@ -112,36 +116,45 @@
 <figure class="shot"><img class="day-image" src="visit/ru3.webp" alt="Готовы все четыре поста. Папку с двенадцатью файлами можно открыть из отчёта." width="876" height="596"><img class="night-image" src="visit/ru3-dark.webp" alt="Готовы все четыре поста. Папку с двенадцатью файлами можно открыть из отчёта." width="876" height="596"><a href="#view2" class="route-auto" aria-label="Увеличить снимок шага 3"></a>
 <a href="#light-view2" class="route-light" aria-label="Увеличить снимок шага 3"></a>
 <a href="#dark-view2" class="route-dark" aria-label="Увеличить снимок шага 3"></a></figure>
+<figure class="shot"><img class="day-image" src="visit/ru4.webp" alt="В галерее открыта страница 2500 из 4167. Видны файлы 59 977–60 000 из 100 000, поиск и кнопка избранного." width="1120" height="790"><img class="night-image" src="visit/ru4-dark.webp" alt="В галерее открыта страница 2500 из 4167. Видны файлы 59 977–60 000 из 100 000, поиск и кнопка избранного." width="1120" height="790"><a href="#view3" class="route-auto" aria-label="Увеличить снимок шага 4"></a>
+<a href="#light-view3" class="route-light" aria-label="Увеличить снимок шага 4"></a>
+<a href="#dark-view3" class="route-dark" aria-label="Увеличить снимок шага 4"></a></figure>
 
 </div>
 </fieldset>
 </div>
 </section>
-<div class="zoom" id="view0"><span id="light-view0" class="day mark" aria-hidden="true"></span><span id="dark-view0" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close" aria-label="Закрыть">×</a>
-<a href="#light-tour" class="route-light close" aria-label="Закрыть">×</a>
-<a href="#dark-tour" class="route-dark close" aria-label="Закрыть">×</a><div class="big"><img class="day-image" src="visit/ru1.webp" alt="В списке четыре ссылки. Для загрузки выбраны видео, фото и GIF." width="876" height="385"><img class="night-image" src="visit/ru1-dark.webp" alt="В списке четыре ссылки. Для загрузки выбраны видео, фото и GIF." width="876" height="385"><a href="#tour" class="route-auto" aria-label="Закрыть" tabindex="-1"></a>
+<div class="zoom" id="view0"><span id="light-view0" class="day mark" aria-hidden="true"></span><span id="dark-view0" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close">Закрыть<span aria-hidden="true">×</span></a>
+<a href="#light-tour" class="route-light close">Закрыть<span aria-hidden="true">×</span></a>
+<a href="#dark-tour" class="route-dark close">Закрыть<span aria-hidden="true">×</span></a><div class="big"><img class="day-image" src="visit/ru1.webp" alt="В списке четыре ссылки. Для загрузки выбраны видео, фото и GIF." width="876" height="385"><img class="night-image" src="visit/ru1-dark.webp" alt="В списке четыре ссылки. Для загрузки выбраны видео, фото и GIF." width="876" height="385"><a href="#tour" class="route-auto" aria-label="Закрыть" tabindex="-1"></a>
 <a href="#light-tour" class="route-light" aria-label="Закрыть" tabindex="-1"></a>
 <a href="#dark-tour" class="route-dark" aria-label="Закрыть" tabindex="-1"></a></div></div>
-<div class="zoom" id="view1"><span id="light-view1" class="day mark" aria-hidden="true"></span><span id="dark-view1" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close" aria-label="Закрыть">×</a>
-<a href="#light-tour" class="route-light close" aria-label="Закрыть">×</a>
-<a href="#dark-tour" class="route-dark close" aria-label="Закрыть">×</a><div class="big"><img class="day-image" src="visit/ru2.webp" alt="Очередь сохранена и стоит на паузе. Обработано два поста из четырёх, скачано шесть файлов." width="876" height="448"><img class="night-image" src="visit/ru2-dark.webp" alt="Очередь сохранена и стоит на паузе. Обработано два поста из четырёх, скачано шесть файлов." width="876" height="448"><a href="#tour" class="route-auto" aria-label="Закрыть" tabindex="-1"></a>
+<div class="zoom" id="view1"><span id="light-view1" class="day mark" aria-hidden="true"></span><span id="dark-view1" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close">Закрыть<span aria-hidden="true">×</span></a>
+<a href="#light-tour" class="route-light close">Закрыть<span aria-hidden="true">×</span></a>
+<a href="#dark-tour" class="route-dark close">Закрыть<span aria-hidden="true">×</span></a><div class="big"><img class="day-image" src="visit/ru2.webp" alt="Очередь сохранена и стоит на паузе. Обработано два поста из четырёх, скачано шесть файлов." width="876" height="448"><img class="night-image" src="visit/ru2-dark.webp" alt="Очередь сохранена и стоит на паузе. Обработано два поста из четырёх, скачано шесть файлов." width="876" height="448"><a href="#tour" class="route-auto" aria-label="Закрыть" tabindex="-1"></a>
 <a href="#light-tour" class="route-light" aria-label="Закрыть" tabindex="-1"></a>
 <a href="#dark-tour" class="route-dark" aria-label="Закрыть" tabindex="-1"></a></div></div>
-<div class="zoom" id="view2"><span id="light-view2" class="day mark" aria-hidden="true"></span><span id="dark-view2" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close" aria-label="Закрыть">×</a>
-<a href="#light-tour" class="route-light close" aria-label="Закрыть">×</a>
-<a href="#dark-tour" class="route-dark close" aria-label="Закрыть">×</a><div class="big"><img class="day-image" src="visit/ru3.webp" alt="Готовы все четыре поста. Папку с двенадцатью файлами можно открыть из отчёта." width="876" height="596"><img class="night-image" src="visit/ru3-dark.webp" alt="Готовы все четыре поста. Папку с двенадцатью файлами можно открыть из отчёта." width="876" height="596"><a href="#tour" class="route-auto" aria-label="Закрыть" tabindex="-1"></a>
+<div class="zoom" id="view2"><span id="light-view2" class="day mark" aria-hidden="true"></span><span id="dark-view2" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close">Закрыть<span aria-hidden="true">×</span></a>
+<a href="#light-tour" class="route-light close">Закрыть<span aria-hidden="true">×</span></a>
+<a href="#dark-tour" class="route-dark close">Закрыть<span aria-hidden="true">×</span></a><div class="big"><img class="day-image" src="visit/ru3.webp" alt="Готовы все четыре поста. Папку с двенадцатью файлами можно открыть из отчёта." width="876" height="596"><img class="night-image" src="visit/ru3-dark.webp" alt="Готовы все четыре поста. Папку с двенадцатью файлами можно открыть из отчёта." width="876" height="596"><a href="#tour" class="route-auto" aria-label="Закрыть" tabindex="-1"></a>
+<a href="#light-tour" class="route-light" aria-label="Закрыть" tabindex="-1"></a>
+<a href="#dark-tour" class="route-dark" aria-label="Закрыть" tabindex="-1"></a></div></div>
+
+<div class="zoom" id="view3"><span id="light-view3" class="day mark" aria-hidden="true"></span><span id="dark-view3" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close">Закрыть<span aria-hidden="true">×</span></a>
+<a href="#light-tour" class="route-light close">Закрыть<span aria-hidden="true">×</span></a>
+<a href="#dark-tour" class="route-dark close">Закрыть<span aria-hidden="true">×</span></a><div class="big"><img class="day-image" src="visit/ru4.webp" alt="В галерее открыта страница 2500 из 4167. Видны файлы 59 977–60 000 из 100 000, поиск и кнопка избранного." width="1120" height="790"><img class="night-image" src="visit/ru4-dark.webp" alt="В галерее открыта страница 2500 из 4167. Видны файлы 59 977–60 000 из 100 000, поиск и кнопка избранного." width="1120" height="790"><a href="#tour" class="route-auto" aria-label="Закрыть" tabindex="-1"></a>
 <a href="#light-tour" class="route-light" aria-label="Закрыть" tabindex="-1"></a>
 <a href="#dark-tour" class="route-dark" aria-label="Закрыть" tabindex="-1"></a></div></div>
 
 <section id="install"><span id="light-install" class="day mark" aria-hidden="true"></span><span id="dark-install" class="night mark" aria-hidden="true"></span>
 <div class="shell">
 <div><h2>Установка на Linux</h2><p class="lead">Проверено на Linux Mint 22.1. В совместимых версиях Debian и Ubuntu открой DEB системным установщиком. В других дистрибутивах Linux попробуй портативную версию.</p>
-<div class="downloads"><a class="cta primary" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.2.4/xdrop-local_2.2.4_all.deb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> DEB · 180 KiB</a>
-<a class="cta" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.2.4/xdrop-2.2.4.tar.gz">Архив · 258 KiB</a></div>
-<p class="small"><a class="foot" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.2.4/SHA256SUMS">Контрольные суммы</a> · <a class="foot" href="https://github.com/rmnvngrdv/XDrop/releases/tag/v2.2.4">Описание релиза ↗︎</a></p></div>
+<div class="downloads"><a class="cta primary" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.3.0/xdrop-local_2.3.0_all.deb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> DEB · 209 KiB</a>
+<a class="cta" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.3.0/xdrop-2.3.0.tar.gz">Архив · 305 KiB</a></div>
+<p class="small"><a class="foot" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.3.0/SHA256SUMS">Контрольные суммы</a> · <a class="foot" href="https://github.com/rmnvngrdv/XDrop/releases/tag/v2.3.0">Описание релиза ↗︎</a></p></div>
 <div>
 <h3>Запусти портативную версию из папки с архивом</h3>
-<pre><code>tar -xzf xdrop-2.2.4.tar.gz
+<pre><code>tar -xzf xdrop-2.3.0.tar.gz
 cd xdrop
 sh run.sh</code></pre>
 <p>Понадобятся Python 3.8 или новее и современный браузер. Для преобразования анимаций в GIF, извлечения звука и миниатюр видео установи FFmpeg.</p>
@@ -152,7 +165,7 @@ sh run.sh</code></pre>
 <div class="shell"><h2>Полезно знать</h2>
 <details>
   <summary>С чего начать?</summary>
-  <p>Вставь ссылку на открытый пост и нажми «Найти медиа». Чтобы посмотреть образец, нажми «Пример ссылки». XDrop покажет вымышленный адрес, сохранит введённый текст и не отправит запрос в сеть.</p>
+  <p>Вставь ссылку на открытый пост и нажми «Найти медиа». Кнопка «Пример ссылки» подставит адрес настоящего поста. Если ты уже что-то ввёл, XDrop спросит, заменить ли текст. Поиск начнётся только после нажатия «Найти медиа» или Enter.</p>
 </details>
 <details>
   <summary>Где искать мои файлы?</summary>
@@ -161,6 +174,18 @@ sh run.sh</code></pre>
 <details>
   <summary>Можно ли пользоваться без интернета?</summary>
   <p>В галерее можно смотреть скачанные файлы, искать их по тегам и добавлять в избранное офлайн. Для новых загрузок нужен интернет. Закрытые, удалённые и требующие входа посты могут быть недоступны.</p>
+</details>
+<details>
+  <summary>Как перейти на нужную страницу галереи?</summary>
+  <p>Выбери по 24, 48 или 96 файлов на странице. Введи номер страницы и нажми Enter. Пока идёт проверка, можно листать уже проверенные файлы.</p>
+</details>
+<details>
+  <summary>Можно ли готовить новый список во время загрузки?</summary>
+  <p>Нажми на логотип XDrop, чтобы вернуться на главную. Загрузка продолжится. Новый список останется черновиком в этой вкладке до ручного запуска. При перезагрузке вкладки черновик пропадёт.</p>
+</details>
+<details>
+  <summary>Что попадёт в экспорт коллекции?</summary>
+  <p>Экспорт охватывает все проверенные файлы, даже скрытые фильтром. Теги, отметки избранного, размеры, контрольные суммы и идентификаторы записаны в JSON без шифрования. Храни его в надёжном месте. Сами медиа скопируй отдельно.</p>
 </details>
 <details>
   <summary>Какие данные собирает сайт?</summary>

@@ -34,7 +34,9 @@
 <div class="top"><span id="light" class="day mark" aria-hidden="true"></span><span id="dark" class="night mark" aria-hidden="true"></span>
 <div class="shell">
 <header>
-<div class="brand"><img alt="" src="visit/logo.svg" width="41" height="41">XDrop</div>
+<a class="brand route-auto" href="#top" aria-label="XDrop · Back to top"><img alt="" src="visit/logo.svg" width="41" height="41">XDrop</a>
+<a class="brand route-light" href="#light" aria-label="XDrop · Back to top"><img alt="" src="visit/logo.svg" width="41" height="41">XDrop</a>
+<a class="brand route-dark" href="#dark" aria-label="XDrop · Back to top"><img alt="" src="visit/logo.svg" width="41" height="41">XDrop</a>
 <div class="tools">
 <nav class="links" aria-label="Main navigation"><a href="#tour" class="route-auto">Demo</a>
 <a href="#light-tour" class="route-light">Demo</a>
@@ -75,7 +77,7 @@
 </header>
 <div class="hero">
 <div class="intro">
-<div class="kicker">Linux &nbsp; / &nbsp; v2.2.4</div>
+<div class="kicker">Linux &nbsp; / &nbsp; v2.3.0</div>
 <h1>Media from X.<br><em>Saved locally.</em></h1>
 <p>Keep photos, videos and GIFs from public posts in your own folders. Paste a link or import a list, then browse your collection offline.</p>
 <div class="ctas"><a href="#install" class="route-auto cta primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Get XDrop</a>
@@ -92,17 +94,19 @@
 <main>
 <section id="tour"><span id="light-tour" class="day mark" aria-hidden="true"></span><span id="dark-tour" class="night mark" aria-hidden="true"></span>
 <div class="shell">
-<h2>From a list to a folder</h2><p class="lead">Choose a step to see XDrop 2.2.4 with sample data. Select the screenshot to zoom.</p>
+<h2>From a list to a folder</h2><p class="lead">Explore XDrop with sample data. Select a step, then click the screenshot to enlarge it.</p>
 <fieldset class="how"><legend class="visually">Demo</legend>
 <input type="radio" class="step" name="step" id="one" checked>
 <input type="radio" class="step" name="step" id="two">
 <input type="radio" class="step" name="step" id="three">
+<input type="radio" class="step" name="step" id="four">
 
 <div class="choices"><label for="one"><span class="label"><b>01</b>Add your links</span><span>Paste one link per line or import a TXT file. Choose any combination of photos, videos and GIFs.</span></label>
 <label for="two"><span class="label"><b>02</b>Pause the queue</span><span>XDrop finishes the current file before pausing. Resume a saved queue even after a restart.</span></label>
 <label for="three"><span class="label"><b>03</b>Check the results</span><span>See what was saved for each post, open the folder or retry only the failed links.</span></label>
+<label for="four"><span class="label"><b>04</b>Browse the gallery</span><span>Jump to a page, open a file and mark a favorite. Export your collection to take tags with you.</span></label>
 </div>
-<div class="window"><div class="bar">XDrop &nbsp; / &nbsp; 2.2.4</div>
+<div class="window"><div class="bar">XDrop &nbsp; / &nbsp; 2.3.0</div>
 <figure class="shot"><img class="day-image" src="visit/en1.webp" alt="Four sample links with video, photo and GIF downloads selected." width="876" height="385"><img class="night-image" src="visit/en1-dark.webp" alt="Four sample links with video, photo and GIF downloads selected." width="876" height="385"><a href="#view0" class="route-auto" aria-label="Enlarge screenshot of step 1"></a>
 <a href="#light-view0" class="route-light" aria-label="Enlarge screenshot of step 1"></a>
 <a href="#dark-view0" class="route-dark" aria-label="Enlarge screenshot of step 1"></a></figure>
@@ -112,36 +116,45 @@
 <figure class="shot"><img class="day-image" src="visit/en3.webp" alt="All four posts are complete. Twelve files are ready to open in their folder." width="876" height="596"><img class="night-image" src="visit/en3-dark.webp" alt="All four posts are complete. Twelve files are ready to open in their folder." width="876" height="596"><a href="#view2" class="route-auto" aria-label="Enlarge screenshot of step 3"></a>
 <a href="#light-view2" class="route-light" aria-label="Enlarge screenshot of step 3"></a>
 <a href="#dark-view2" class="route-dark" aria-label="Enlarge screenshot of step 3"></a></figure>
+<figure class="shot"><img class="day-image" src="visit/en4.webp" alt="Gallery page 2,500 of 4,167 shows files 59,977–60,000 of 100,000, with search and favorites." width="1120" height="790"><img class="night-image" src="visit/en4-dark.webp" alt="Gallery page 2,500 of 4,167 shows files 59,977–60,000 of 100,000, with search and favorites." width="1120" height="790"><a href="#view3" class="route-auto" aria-label="Enlarge screenshot of step 4"></a>
+<a href="#light-view3" class="route-light" aria-label="Enlarge screenshot of step 4"></a>
+<a href="#dark-view3" class="route-dark" aria-label="Enlarge screenshot of step 4"></a></figure>
 
 </div>
 </fieldset>
 </div>
 </section>
-<div class="zoom" id="view0"><span id="light-view0" class="day mark" aria-hidden="true"></span><span id="dark-view0" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close" aria-label="Close">×</a>
-<a href="#light-tour" class="route-light close" aria-label="Close">×</a>
-<a href="#dark-tour" class="route-dark close" aria-label="Close">×</a><div class="big"><img class="day-image" src="visit/en1.webp" alt="Four sample links with video, photo and GIF downloads selected." width="876" height="385"><img class="night-image" src="visit/en1-dark.webp" alt="Four sample links with video, photo and GIF downloads selected." width="876" height="385"><a href="#tour" class="route-auto" aria-label="Close" tabindex="-1"></a>
+<div class="zoom" id="view0"><span id="light-view0" class="day mark" aria-hidden="true"></span><span id="dark-view0" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close">Close<span aria-hidden="true">×</span></a>
+<a href="#light-tour" class="route-light close">Close<span aria-hidden="true">×</span></a>
+<a href="#dark-tour" class="route-dark close">Close<span aria-hidden="true">×</span></a><div class="big"><img class="day-image" src="visit/en1.webp" alt="Four sample links with video, photo and GIF downloads selected." width="876" height="385"><img class="night-image" src="visit/en1-dark.webp" alt="Four sample links with video, photo and GIF downloads selected." width="876" height="385"><a href="#tour" class="route-auto" aria-label="Close" tabindex="-1"></a>
 <a href="#light-tour" class="route-light" aria-label="Close" tabindex="-1"></a>
 <a href="#dark-tour" class="route-dark" aria-label="Close" tabindex="-1"></a></div></div>
-<div class="zoom" id="view1"><span id="light-view1" class="day mark" aria-hidden="true"></span><span id="dark-view1" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close" aria-label="Close">×</a>
-<a href="#light-tour" class="route-light close" aria-label="Close">×</a>
-<a href="#dark-tour" class="route-dark close" aria-label="Close">×</a><div class="big"><img class="day-image" src="visit/en2.webp" alt="The queue is saved and paused after two of four posts, with six files downloaded." width="876" height="448"><img class="night-image" src="visit/en2-dark.webp" alt="The queue is saved and paused after two of four posts, with six files downloaded." width="876" height="448"><a href="#tour" class="route-auto" aria-label="Close" tabindex="-1"></a>
+<div class="zoom" id="view1"><span id="light-view1" class="day mark" aria-hidden="true"></span><span id="dark-view1" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close">Close<span aria-hidden="true">×</span></a>
+<a href="#light-tour" class="route-light close">Close<span aria-hidden="true">×</span></a>
+<a href="#dark-tour" class="route-dark close">Close<span aria-hidden="true">×</span></a><div class="big"><img class="day-image" src="visit/en2.webp" alt="The queue is saved and paused after two of four posts, with six files downloaded." width="876" height="448"><img class="night-image" src="visit/en2-dark.webp" alt="The queue is saved and paused after two of four posts, with six files downloaded." width="876" height="448"><a href="#tour" class="route-auto" aria-label="Close" tabindex="-1"></a>
 <a href="#light-tour" class="route-light" aria-label="Close" tabindex="-1"></a>
 <a href="#dark-tour" class="route-dark" aria-label="Close" tabindex="-1"></a></div></div>
-<div class="zoom" id="view2"><span id="light-view2" class="day mark" aria-hidden="true"></span><span id="dark-view2" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close" aria-label="Close">×</a>
-<a href="#light-tour" class="route-light close" aria-label="Close">×</a>
-<a href="#dark-tour" class="route-dark close" aria-label="Close">×</a><div class="big"><img class="day-image" src="visit/en3.webp" alt="All four posts are complete. Twelve files are ready to open in their folder." width="876" height="596"><img class="night-image" src="visit/en3-dark.webp" alt="All four posts are complete. Twelve files are ready to open in their folder." width="876" height="596"><a href="#tour" class="route-auto" aria-label="Close" tabindex="-1"></a>
+<div class="zoom" id="view2"><span id="light-view2" class="day mark" aria-hidden="true"></span><span id="dark-view2" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close">Close<span aria-hidden="true">×</span></a>
+<a href="#light-tour" class="route-light close">Close<span aria-hidden="true">×</span></a>
+<a href="#dark-tour" class="route-dark close">Close<span aria-hidden="true">×</span></a><div class="big"><img class="day-image" src="visit/en3.webp" alt="All four posts are complete. Twelve files are ready to open in their folder." width="876" height="596"><img class="night-image" src="visit/en3-dark.webp" alt="All four posts are complete. Twelve files are ready to open in their folder." width="876" height="596"><a href="#tour" class="route-auto" aria-label="Close" tabindex="-1"></a>
+<a href="#light-tour" class="route-light" aria-label="Close" tabindex="-1"></a>
+<a href="#dark-tour" class="route-dark" aria-label="Close" tabindex="-1"></a></div></div>
+
+<div class="zoom" id="view3"><span id="light-view3" class="day mark" aria-hidden="true"></span><span id="dark-view3" class="night mark" aria-hidden="true"></span><a href="#tour" class="route-auto close">Close<span aria-hidden="true">×</span></a>
+<a href="#light-tour" class="route-light close">Close<span aria-hidden="true">×</span></a>
+<a href="#dark-tour" class="route-dark close">Close<span aria-hidden="true">×</span></a><div class="big"><img class="day-image" src="visit/en4.webp" alt="Gallery page 2,500 of 4,167 shows files 59,977–60,000 of 100,000, with search and favorites." width="1120" height="790"><img class="night-image" src="visit/en4-dark.webp" alt="Gallery page 2,500 of 4,167 shows files 59,977–60,000 of 100,000, with search and favorites." width="1120" height="790"><a href="#tour" class="route-auto" aria-label="Close" tabindex="-1"></a>
 <a href="#light-tour" class="route-light" aria-label="Close" tabindex="-1"></a>
 <a href="#dark-tour" class="route-dark" aria-label="Close" tabindex="-1"></a></div></div>
 
 <section id="install"><span id="light-install" class="day mark" aria-hidden="true"></span><span id="dark-install" class="night mark" aria-hidden="true"></span>
 <div class="shell">
 <div><h2>Install on Linux</h2><p class="lead">Tested on Linux Mint 22.1. Open the DEB with the system installer on a compatible Debian or Ubuntu system. For other Linux distributions, try the portable archive.</p>
-<div class="downloads"><a class="cta primary" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.2.4/xdrop-local_2.2.4_all.deb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> DEB · 180 KiB</a>
-<a class="cta" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.2.4/xdrop-2.2.4.tar.gz">Portable · 258 KiB</a></div>
-<p class="small"><a class="foot" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.2.4/SHA256SUMS">Checksums</a> · <a class="foot" href="https://github.com/rmnvngrdv/XDrop/releases/tag/v2.2.4">Release notes ↗︎</a></p></div>
+<div class="downloads"><a class="cta primary" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.3.0/xdrop-local_2.3.0_all.deb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> DEB · 209 KiB</a>
+<a class="cta" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.3.0/xdrop-2.3.0.tar.gz">Portable · 305 KiB</a></div>
+<p class="small"><a class="foot" href="https://github.com/rmnvngrdv/XDrop/releases/download/v2.3.0/SHA256SUMS">Checksums</a> · <a class="foot" href="https://github.com/rmnvngrdv/XDrop/releases/tag/v2.3.0">Release notes ↗︎</a></p></div>
 <div>
 <h3>Run the portable version from the download folder</h3>
-<pre><code>tar -xzf xdrop-2.2.4.tar.gz
+<pre><code>tar -xzf xdrop-2.3.0.tar.gz
 cd xdrop
 sh run.sh</code></pre>
 <p>Use Python 3.8 or later and a current browser. Install FFmpeg to convert animations to GIF, extract audio or generate video thumbnails.</p>
@@ -152,7 +165,7 @@ sh run.sh</code></pre>
 <div class="shell"><h2>Good to know</h2>
 <details>
   <summary>How do I get started?</summary>
-  <p>XDrop opens in Russian. Click the gear, choose English in the first menu and click “Сохранить”. Paste a public post link and click “Find media”. “Example link” shows a fictional URL without sending a request.</p>
+  <p>XDrop opens in Russian. Click the gear, choose English in the first menu and click “Сохранить”. Paste a public post link and click “Find media”. “Example link” fills in a real post link and asks before replacing your text. Only clicking “Find media” or pressing Enter starts a search.</p>
 </details>
 <details>
   <summary>Where do my files go?</summary>
@@ -161,6 +174,18 @@ sh run.sh</code></pre>
 <details>
   <summary>Can I use it offline?</summary>
   <p>Browse your local gallery, search by tag and mark favorites offline. New downloads need an internet connection. Private, deleted and login-only posts may be unavailable.</p>
+</details>
+<details>
+  <summary>How do I jump to a page in the gallery?</summary>
+  <p>Choose 24, 48 or 96 files per page. Type a page number and press Enter. While XDrop checks files, you can browse the pages already verified.</p>
+</details>
+<details>
+  <summary>Can I prepare another list while a download runs?</summary>
+  <p>Click the XDrop logo to return home. The current download continues. The new draft stays in this tab until you start it. Reloading the tab discards it.</p>
+</details>
+<details>
+  <summary>What does a collection export contain?</summary>
+  <p>XDrop exports metadata for all verified files, including those hidden by a filter. The JSON file contains readable tags, favorites, sizes, checksums and file identifiers. Keep it private and copy your media separately.</p>
 </details>
 <details>
   <summary>What does this site collect?</summary>
