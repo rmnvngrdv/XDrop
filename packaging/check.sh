@@ -25,6 +25,7 @@ tar xzpf "dist/$archive" -C "$stage"
 cmp packaging/files.txt "$stage/actual"
 test -z "$(find "$stage/xdrop" "$stage/deb" -type l -print -quit)"
 doc="$stage/deb/usr/share/doc/xdrop-local"
+python3 -IB packaging/check_docs.py . "$stage/xdrop" "$doc"
 cat LICENSE web/OFL.txt | cmp - "$doc/copyright"
 cmp LICENSE "$stage/xdrop/LICENSE"
 cmp web/OFL.txt "$doc/web/OFL.txt"
@@ -77,11 +78,11 @@ fi
 # Ignored or local files must never enter either artifact.
 (
     cd "$stage/xdrop"
-    touch web/local.csv tests/.env packaging/local.pem .github/local.log local.py
+    touch web/local.csv tests/.env packaging/local.pem .github/local.log local.py guides/private.md
     mkdir web/private
     ln -s ../tests/.env web/private/link
     TMPDIR="$rebuild_tmp" TZ=UTC sh build.sh
-    rm web/local.csv tests/.env packaging/local.pem .github/local.log local.py web/private/link
+    rm web/local.csv tests/.env packaging/local.pem .github/local.log local.py guides/private.md web/private/link
     rmdir web/private
 )
 cmp "dist/$deb" "$stage/xdrop/dist/$deb"

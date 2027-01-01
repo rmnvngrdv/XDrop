@@ -19,7 +19,7 @@ test "$version" = "$(cd "$src" && python3 -EBs -c 'from version import VERSION; 
     exit 1
 }
 # Package a text heading in place of the repository artwork and demo.
-sed -i '/^<!-- github-header -->$/,/^<!-- end github-header -->$/c\# XDrop\n\n**Your media. Your machine. Your rules.**' "$src/README.md"
+sed -i '/^<!-- github-header -->$/,/^<!-- end github-header -->$/c\# XDrop\n\n**Your media. Your machine. Your rules.**\n\nSave media from public X (Twitter) posts on Linux and browse your gallery offline.' "$src/README.md"
 tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner -czf "$dest/xdrop-${version}.tar.gz" -C "$build_dir" xdrop
 (
 cd "$src"
@@ -30,6 +30,8 @@ install -Dm644 web/logo.svg "$pkg/usr/share/icons/hicolor/scalable/apps/xdrop-lo
 docdir="$pkg/usr/share/doc/xdrop-local"
 install -d "$docdir"
 install -m644 *.md LICENSE "$docdir/"
+install -d "$docdir/guides"
+install -m644 guides/*.md "$docdir/guides/"
 install -Dm644 web/OFL.txt "$docdir/web/OFL.txt"
 cat LICENSE web/OFL.txt > "$docdir/copyright"
 mkdir -p "$pkg/usr/share/xdrop-local/web"

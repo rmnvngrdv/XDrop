@@ -19,8 +19,13 @@
 644 checkpoint.py
 644 collection.py
 644 gallery.py
+644 guides/downloads.md
+644 guides/gallery.md
+644 guides/proxies.md
+644 guides/setup.md
 644 media.py
 644 naming.py
+644 packaging/check_docs.py
 644 packaging/control
 644 packaging/files.txt
 644 packaging/stage.py
