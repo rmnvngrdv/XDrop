@@ -1,6 +1,6 @@
 # Roadmap
 
-XDrop is a local Linux desktop tool for public post links. Its defaults should stay useful without credentials, telemetry, subscriptions or a hosted service. Keep both a portable source archive and a Debian package.
+XDrop is a local Linux desktop tool for public post links. Its defaults should stay useful without credentials, telemetry, subscriptions or a hosted service. Keep both a portable source archive and a Debian package. The current stable release is 2.3.0.
 
 ## Shipped milestones
 
@@ -25,7 +25,7 @@ XDrop is a local Linux desktop tool for public post links. Its defaults should s
 These are proposals without a fixed schedule.
 
 - Consider a provider exchange rate only if its source, units and effective date are verifiable through a documented API.
-- Test upgrades across Linux Mint editions and maintain an explicit compatibility matrix.
+- Expand Linux compatibility coverage beyond the tested Mint baseline. Debian and Ubuntu remain untested until pinned local images are available.
 - Verify large-library performance on physical slow or removable drives and track the cost of the initial directory scan.
 
 Prioritize data safety and reproducible bug fixes over new features. Review changes to external requests and retained data before accepting them.
