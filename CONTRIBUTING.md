@@ -44,7 +44,9 @@ Keep `Installed-Size` independent of the filesystem. Follow [Debian Policy §5.6
 
 ## Release checklist
 
-- Update `version.py`, `packaging/control`, README installation commands and CHANGELOG together. Keep a migration path for earlier profiles.
+- Update `version.py`, `packaging/control` and CHANGELOG together. Keep a migration path for earlier profiles.
+- For a stable release, update the README links for the DEB, portable archive, SHA256SUMS and release notes together with the [setup guide](guides/setup.md) commands. Check the version and filenames against the release assets. Keep public downloads on the current stable release during candidate testing.
+- Keep the GitHub artwork and download buttons inside the README header markers. Link user guides with relative paths. Verify navigation from both offline packages and the repository.
 - Run the suite from the working tree, the extracted tarball and the extracted Debian payload. Validate the desktop entry. Check the font and MIT notices in both builds.
 - On a disposable Mint profile, smoke-test installation, upgrade, single and batch download, pause/quit/restart, duplicate checks, gallery, CSV and shutdown. Record any environments not tested.
 - Run `git diff --check`. Confirm that no personal data, generated media or secrets are tracked. Verify remote repository settings before making a public release.
